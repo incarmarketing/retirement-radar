@@ -99,7 +99,7 @@ def main():
         "band_all": {k: int(v) for k, v in band_all.items()},
         "sido_size": {"sido": list(sido_size.index), "rows": sido_size.values.tolist()},
         "market": {"source": S.MARKET_SOURCE, "total": S.MARKET_TOTAL,
-                   "bands": {k: {"adopt_rate": v[0], "not_adopted": v[1], "not_joined": v[2]}
+                   "bands": {k: {"adopt_rate": v[0], "not_adopted": v[1], "not_joined": v[2], "target": v[3]}
                              for k, v in S.MARKET_STATS.items()}},
         "assumptions": {
             "nps_rate": S.NPS_RATE_BY_YEAR.get(int(str(df["data_ym"].iloc[0])[:4]), 0.095),
