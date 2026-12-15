@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>퇴직연금 법인 레이더</title>
+<title>FA 소득확대 프로젝트</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -218,6 +218,12 @@
   .eg.g-cmp{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
   .eg.g-tax{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
   .eg.g-calc{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,.9fr)}
+  .eg.g-exam{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+  table.ex td{font-size:calc(var(--fs) + .5px)}
+  table.ex tr.nx td{background:var(--accent-soft)}
+  .exs{display:inline-block;font-size:11px;border-radius:4px;padding:1px 7px}
+  .exs.next{background:var(--accent);color:#fff}.exs.plan{background:#eef0f3;color:var(--text-secondary)}.exs.done{background:#f3f4f6;color:var(--text-muted)}
+  .exlink{display:inline-block;margin-top:auto;align-self:flex-start;font-size:calc(var(--fs) - .5px);color:#fff;background:var(--accent);padding:6px 12px;border-radius:7px;text-decoration:none}
   .eg.g-wd{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)}
   .edu .card{padding:14px 16px;min-height:0;overflow:hidden}
   .stack{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0}
@@ -311,13 +317,15 @@
 <body>
 <div class="app">
   <aside>
-    <div class="brand"><span class="logo">R</span><div><b>퇴직연금 법인 레이더</b><span>사외적립 의무화 대응</span></div></div>
+    <div class="brand"><span class="logo">F</span><div><b>FA 소득확대 프로젝트</b><span>퇴직연금 사외적립 의무화 대응</span></div></div>
     <div class="side-scroll">
       <button class="nav on" data-view="overview"><span>홈</span></button>
       <button class="grp" id="grpCorp"><span>법인</span><span class="arw">›</span></button>
       <div class="sub-nav" id="bandNav"></div>
       <button class="grp" id="grpEdu"><span>퇴직연금 제도</span><span class="arw">›</span></button>
       <div class="sub-nav" id="eduNav"></div>
+      <button class="grp" id="grpExam"><span>자격시험</span><span class="arw">›</span></button>
+      <div class="sub-nav" id="examNav"></div>
 
     </div>
     <div class="side-foot">국민연금 가입 사업장 내역 · <a id="openNote">산정 기준</a></div>
@@ -394,8 +402,8 @@
 
 <script>
   // 배포 버전: 파일을 바꿀 때마다 숫자를 올리면 브라우저 캐시 대신 새 파일을 받음
-  window.APP_VER = '2026121505';
-  ['data.js', 'edu.js', 'korea_map.js'].forEach(f => document.write(`<script src="${f}?v=${window.APP_VER}"><\/script>`));
+  window.APP_VER = '2026121506';
+  ['data.js', 'edu.js', 'exam.js', 'korea_map.js'].forEach(f => document.write(`<script src="${f}?v=${window.APP_VER}"><\/script>`));
 </script>
 <script>
 (() => {
@@ -442,7 +450,7 @@
     const tot = f => LABELS.reduce((s, k) => s + B[k][f], 0);
     const MK = O.market.bands, MT = O.market.total;
     $('bandTable').innerHTML = `<thead>
-        <tr><th rowspan="2">규모</th><th rowspan="2">의무화</th><th colspan="3" class="hgrp">전체 시장 (2025 퇴직연금통계)</th><th colspan="2" class="hgrp">우리 리스트 (국민연금 가입 법인)</th></tr>
+        <tr><th rowspan="2">규모</th><th rowspan="2">의무화</th><th colspan="3" class="hgrp">전체 시장 (2025 퇴직연금통계)</th><th colspan="2" class="hgrp">국민연금 가입사업장</th></tr>
         <tr><th>도입대상</th><th>도입률</th><th>미도입</th><th>법인 수</th><th>연 적립금*</th></tr></thead><tbody>` +
       LABELS.map(k => { const b = B[k], m = MK[k] || { adopt_rate: 0, not_adopted: 0, target: 0 }; return `<tr class="click" data-band="${k}"><td class="c">${k}</td><td class="c">${O.mandate_year[k]}년</td>
         <td class="n">${fmt(m.target || 0)}</td><td class="n">${m.adopt_rate.toFixed(1)}%</td><td class="n mk">${fmt(m.not_adopted)}</td>
@@ -547,23 +555,28 @@
   // ── 뷰 전환 ────────────────────────────────
   const navs = () => document.querySelectorAll('.nav');
   // 퇴직연금 제도 메뉴
-  const EDU = window.EDU_PAGES || [];
-  $('eduNav').innerHTML = EDU.map(p => `<button class="nav" data-view="edu" data-page="${p.id}"><span>${p.nav}</span></button>`).join('');
+  const EDU = window.EDU_PAGES || [], EXAM = window.EXAM_PAGES || [];
+  const navBtn = p => `<button class="nav" data-view="edu" data-page="${p.id}"><span>${p.nav}</span></button>`;
+  $('eduNav').innerHTML = EDU.map(navBtn).join('');
+  $('examNav').innerHTML = EXAM.map(navBtn).join('');
+  const isExam = id => EXAM.some(x => x.id === id);
 
   function setNav(view, key) {
     navs().forEach(n => n.classList.toggle('on', n.dataset.view === view &&
       (view === 'overview' || (view === 'list' && n.dataset.band === key) || (view === 'edu' && n.dataset.page === key))));
     ['overview', 'list', 'edu'].forEach(v => $('v-' + v).classList.toggle('on', v === view));
     $('grpCorp').classList.toggle('has', view === 'list');
-    $('grpEdu').classList.toggle('has', view === 'edu');
+    $('grpEdu').classList.toggle('has', view === 'edu' && !isExam(key));
+    $('grpExam').classList.toggle('has', view === 'edu' && isExam(key));
     if (view === 'list') toggleGrp('grpCorp', 'bandNav', true);
-    if (view === 'edu') toggleGrp('grpEdu', 'eduNav', true);
+    if (view === 'edu') isExam(key) ? toggleGrp('grpExam', 'examNav', true) : toggleGrp('grpEdu', 'eduNav', true);
   }
   const toggleGrp = (g, sub, open) => { $(g).classList.toggle('open', open); $(sub).classList.toggle('open', open); };
   $('grpCorp').onclick = () => toggleGrp('grpCorp', 'bandNav', !$('bandNav').classList.contains('open'));
   $('grpEdu').onclick = () => toggleGrp('grpEdu', 'eduNav', !$('eduNav').classList.contains('open'));
+  $('grpExam').onclick = () => toggleGrp('grpExam', 'examNav', !$('examNav').classList.contains('open'));
   function openEdu(id) {
-    const p = EDU.find(x => x.id === id); if (!p) return;
+    const p = EDU.concat(EXAM).find(x => x.id === id); if (!p) return;
     setNav('edu', id);
     $('eduTitle').textContent = p.title; $('eduSub').textContent = p.sub;
     $('eduBody').innerHTML = p.html; $('eduSrc').textContent = p.src;
