@@ -56,6 +56,20 @@
   .fbar input[type=number]{-moz-appearance:textfield}
   .fbar select:focus,.fbar input:focus{border-color:var(--accent)}
   .fbar select{width:118px}
+  .csel{position:relative;width:128px;flex:none}
+  .csel>select{display:none}
+  .csel-btn{width:100%;height:32px;font:inherit;font-size:12.5px;padding:0 26px 0 10px;border:1px solid var(--line);border-radius:6px;background:#fff;
+       color:var(--text-primary);text-align:center;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+       background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238a8f95' stroke-width='1.5'/%3E%3C/svg%3E");
+       background-repeat:no-repeat;background-position:right 9px center}
+  .csel.open .csel-btn,.csel-btn:focus{border-color:var(--accent);outline:none}
+  .csel-list{position:absolute;top:calc(100% + 4px);left:0;min-width:100%;max-height:320px;overflow:auto;z-index:15;background:#fff;
+       border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(15,30,60,.14);padding:4px;display:none}
+  .csel.open .csel-list{display:block}
+  .csel-list div{padding:6px 10px;border-radius:5px;font-size:12.5px;text-align:center;white-space:nowrap;cursor:pointer}
+  .csel-list div:hover{background:var(--accent-soft)}
+  .csel-list div.on{color:var(--accent);font-weight:700}
+  .csel-list::-webkit-scrollbar{width:6px}.csel-list::-webkit-scrollbar-thumb{background:#d3d8df;border-radius:3px}
   .fbar input[type=text]{flex:1;min-width:120px;max-width:200px}
   .fbar input.num{width:92px}.fbar input.num.w{width:150px}
   .fbar .chk{display:flex;align-items:center;gap:5px;font-size:12.5px;color:var(--text-secondary);white-space:nowrap;cursor:pointer}
@@ -639,7 +653,36 @@
     pageSize = Math.max(5, Math.floor(($('tblWrap').clientHeight - head - 2) / rowH));
   }
 
+  // ── 드롭다운: 기본 select 목록은 모양을 바꿀 수 없어 둥근 목록으로 대체 (값은 원래 select에 유지)
+  const CSEL = [];
+  function enhanceSelect(sel) {
+    const box = document.createElement('div'); box.className = 'csel';
+    sel.before(box); box.appendChild(sel);
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'csel-btn';
+    const list = document.createElement('div'); list.className = 'csel-list';
+    box.append(btn, list);
+    const sync = () => { const o = sel.options[sel.selectedIndex]; btn.textContent = o ? o.text : ''; };
+    btn.onclick = e => {
+      e.stopPropagation();
+      const open = !box.classList.contains('open');
+      document.querySelectorAll('.csel.open').forEach(x => x.classList.remove('open'));
+      if (!open) return;
+      list.innerHTML = [...sel.options].map((o, i) => `<div data-i="${i}" class="${i === sel.selectedIndex ? 'on' : ''}">${o.text}</div>`).join('');
+      list.querySelectorAll('div').forEach(d => d.onclick = ev => {
+        ev.stopPropagation(); sel.selectedIndex = +d.dataset.i; box.classList.remove('open'); sync();
+        sel.dispatchEvent(new Event('change'));
+      });
+      box.classList.add('open');
+      const on = list.querySelector('.on'); if (on) on.scrollIntoView({ block: 'nearest' });
+    };
+    CSEL.push(sync); sync();
+  }
+  document.addEventListener('click', () => document.querySelectorAll('.csel.open').forEach(x => x.classList.remove('open')));
+  ['fSido', 'fSgg'].forEach(id => enhanceSelect($(id)));
+  const syncSelects = () => CSEL.forEach(f => f());
+
   function render() {
+    syncSelects();
     if (!cur) return;
     applyFilter();
     if ($('tabTable').style.display !== 'none') renderTable(); else renderDist();
