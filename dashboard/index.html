@@ -390,12 +390,15 @@
 <div id="tip"></div>
 <div class="modal" id="note"><div class="box"><h3>산정 기준·유의사항</h3><div id="noteBody"></div><button id="closeNote">닫기</button></div></div>
 
-<script src="data.js"></script>
-<script src="edu.js"></script>
-<script src="korea_map.js"></script>
+<script>
+  // 배포 버전: 파일을 바꿀 때마다 숫자를 올리면 브라우저 캐시 대신 새 파일을 받음
+  window.APP_VER = '2026121502';
+  ['data.js', 'edu.js', 'korea_map.js'].forEach(f => document.write(`<script src="${f}?v=${window.APP_VER}"><\/script>`));
+</script>
 <script>
 (() => {
   const O = window.NPS_OVERVIEW;
+  if (O && !O.market) O.market = { source: '-', total: { adopt_rate: 0, not_adopted: 0 }, bands: {} };
   if (!O) { document.body.innerHTML = '<p style="padding:40px">data.js 없음 → python src/02_build_dashboard_data.py 실행</p>'; return; }
   const $ = id => document.getElementById(id);
   const fmt = n => Math.round(n).toLocaleString('ko-KR');
@@ -439,7 +442,7 @@
     $('bandTable').innerHTML = `<thead>
         <tr><th rowspan="2">규모</th><th rowspan="2">의무화</th><th colspan="2" class="hgrp">전체 시장 (통계)</th><th colspan="2" class="hgrp">우리 리스트 (국민연금 가입 법인)</th></tr>
         <tr><th>도입률</th><th>미도입 사업장</th><th>법인 수</th><th>연 적립금(추정)</th></tr></thead><tbody>` +
-      LABELS.map(k => { const b = B[k], m = MK[k]; return `<tr class="click" data-band="${k}"><td class="c">${k}</td><td class="c">${O.mandate_year[k]}년</td>
+      LABELS.map(k => { const b = B[k], m = MK[k] || { adopt_rate: 0, not_adopted: 0 }; return `<tr class="click" data-band="${k}"><td class="c">${k}</td><td class="c">${O.mandate_year[k]}년</td>
         <td class="n">${m.adopt_rate.toFixed(1)}%</td><td class="n mk">${fmt(m.not_adopted)}</td>
         <td class="n">${fmt(b.cnt)}</td><td class="n">${won(b.contrib)}</td></tr>`; }).join('') +
       `<tr class="total"><td class="c">계</td><td class="c">-</td><td class="n">${MT.adopt_rate.toFixed(1)}%</td><td class="n mk">${fmt(MT.not_adopted)}</td>
@@ -515,7 +518,7 @@
     // 진행상황은 날짜로 자동 판단하지 않고 직접 확인한 상태로 표기 (확인일 갱신 필요)
     const CHECKED = '2026.12.15';
     // 전체 미도입(통계) · 우리 리스트 법인 수
-    const mk = ks => `미도입 <b>${fmt(ks.reduce((a, k) => a + O.market.bands[k].not_adopted, 0))}</b> · 리스트 <b>${fmt(ks.reduce((a, k) => a + B[k].cnt, 0))}</b>`;
+    const mk = ks => `미도입 <b>${fmt(ks.reduce((a, k) => a + ((O.market.bands[k] || {}).not_adopted || 0), 0))}</b> · 리스트 <b>${fmt(ks.reduce((a, k) => a + B[k].cnt, 0))}</b>`;
     // [상태, 시점, 단계, 설명, 링크(외부 URL 또는 내부 목록 '#규모')]
     const KR = 'https://www.korea.kr/briefing/pressReleaseView.do?newsId=156786971';   // 정책브리핑 보도자료(풀북 v4 출처)
     const MOEL = 'https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20160';  // 고용부 보도자료(풀북 v4 출처)
@@ -576,7 +579,7 @@
       window.NPS_BAND = window.NPS_BAND || {};
       if (window.NPS_BAND[band]) return res(window.NPS_BAND[band]);
       const s = document.createElement('script');
-      s.src = `data/${O.band_file[band]}.js`;
+      s.src = `data/${O.band_file[band]}.js?v=${window.APP_VER}`;
       s.onload = () => res(window.NPS_BAND[band]); s.onerror = () => rej(new Error(s.src));
       document.body.appendChild(s);
     });
