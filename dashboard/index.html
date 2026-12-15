@@ -158,7 +158,6 @@
   .bar-row.click:hover .name{color:var(--accent);font-weight:500}
 
   /* 목록 */
-  .chips{display:flex;gap:8px;flex-wrap:wrap}
   .chip{background:var(--surface-1);border:1px solid var(--line);border-radius:8px;padding:6px 11px;font-size:12px;color:var(--text-secondary)}
   .chip b{color:var(--text-primary);font-size:14px;margin-left:4px;font-variant-numeric:tabular-nums}
   .tabs{display:flex;gap:4px;background:#e7eaee;border-radius:8px;padding:3px}
@@ -350,7 +349,6 @@
         <label class="chk" title="사업장명으로 추정한 공공기관(시청·군청·교육청 등)·학교·어린이집·종교시설, 건설현장 단위(일용·상용 현장) 사업장 제외"><input type="checkbox" id="fExcl" checked>비대상 제외</label>
         <label class="chk" title="당월 신규취득자 수 > 상실자 수"><input type="checkbox" id="fGrow">인원 순증만</label>
       </div>
-      <div class="chips" id="chips"></div>
       <div class="card list-card" id="tabTable">
         <div class="tbl-wrap" id="tblWrap">
           <div class="loading hide" id="loading"></div>
@@ -551,7 +549,7 @@
     const ld = $('loading');
     if (!(window.NPS_BAND && window.NPS_BAND[band])) {
       ld.textContent = `${band} 데이터 불러오는 중… (${fmt(O.band_all[band])}건)`; ld.classList.remove('hide');
-      $('list').innerHTML = ''; $('chips').innerHTML = '';
+      $('list').innerHTML = '';
     }
     try { cur = await loadBand(band); } catch (e) { ld.textContent = `데이터 파일 없음: ${e.message} → 02 스크립트 실행`; return; }
     if (curBand !== band) return;
@@ -619,12 +617,6 @@
   function render() {
     if (!cur) return;
     applyFilter();
-    const sum = f => filtered.reduce((s, r) => s + r[F[f]], 0);
-    const n = filtered.length;
-    $('chips').innerHTML = [
-      ['법인', fmt(n) + '개소'], ['가입자', fmt(sum('members')) + '명'],
-      ['평균 인원', n ? fmt(sum('members') / n) + '명' : '-'], ['연 퇴직급여 적립금(추정)', won(sum('contrib_m') * 1e4)],
-    ].map(([l, v]) => `<div class="chip">${l}<b>${v}</b></div>`).join('');
     if ($('tabTable').style.display !== 'none') renderTable(); else renderDist();
   }
 
@@ -690,7 +682,6 @@
     document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
     $('tabTable').style.display = t === 'table' ? '' : 'none';
     $('tabDist').style.display = t === 'dist' ? '' : 'none';
-    $('chips').style.display = t === 'table' ? '' : 'none';
   }
   document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { showTab(b.dataset.tab); render(); });
 
