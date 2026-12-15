@@ -409,7 +409,7 @@
 
 <script>
   // 배포 버전: 파일을 바꿀 때마다 숫자를 올리면 브라우저 캐시 대신 새 파일을 받음
-  window.APP_VER = '2026121509';
+  window.APP_VER = '2026121510';
   ['data.js', 'edu.js', 'exam.js', 'korea_map.js'].forEach(f => document.write(`<script src="${f}?v=${window.APP_VER}"><\/script>`));
 </script>
 <script>
@@ -609,7 +609,7 @@
   async function openBand(band) {
     setNav('list', band);
     curBand = band;
-    $('listTitle').textContent = `${band} 법인`;
+    $('listTitle').textContent = `${band} 사업장`;
     const ld = $('loading');
     if (!(window.NPS_BAND && window.NPS_BAND[band])) {
       ld.textContent = '불러오는 중'; ld.classList.remove('hide');
