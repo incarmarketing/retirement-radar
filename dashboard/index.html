@@ -385,7 +385,7 @@
       <div class="fbar" id="filters">
         <select id="fSido"><option value="">시도 전체</option></select>
         <select id="fSgg"><option value="">시군구 전체</option></select>
-        <select id="fType"><option value="">법인·개인 전체</option><option value="0">법인</option><option value="1">개인</option></select>
+        <select id="fType"><option value="">사업장 전체</option><option value="0">법인</option><option value="1">개인</option></select>
         <input type="text" id="fName" placeholder="사업장명 검색">
         <input type="text" id="fInd" placeholder="업종명 검색">
         <input type="number" id="fMin" min="0" placeholder="최소 인원" class="num">
@@ -412,7 +412,7 @@
 
 <script>
   // 배포 버전: 파일을 바꿀 때마다 숫자를 올리면 브라우저 캐시 대신 새 파일을 받음
-  window.APP_VER = '2026121512';
+  window.APP_VER = '2026121513';
   ['data.js', 'edu.js', 'exam.js', 'korea_map.js'].forEach(f => document.write(`<script src="${f}?v=${window.APP_VER}"><\/script>`));
 </script>
 <script>
