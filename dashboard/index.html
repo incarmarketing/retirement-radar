@@ -412,7 +412,7 @@
 
 <script>
   // 배포 버전: 파일을 바꿀 때마다 숫자를 올리면 브라우저 캐시 대신 새 파일을 받음
-  window.APP_VER = '2026121513';
+  window.APP_VER = '2026121514';
   ['data.js', 'edu.js', 'exam.js', 'korea_map.js'].forEach(f => document.write(`<script src="${f}?v=${window.APP_VER}"><\/script>`));
 </script>
 <script>
@@ -630,7 +630,11 @@
   function buildSidoOptions() {
     cur.fields.forEach((f, i) => F[f] = i); dict = cur.dict;
     const keep = pendingSido || $('fSido').value; pendingSido = null;
-    const opts = [...new Set(cur.rows.map(r => r[F.sido]))].map(i => dict.sido[i]).sort();
+    // 시도 순서: 주민등록 인구 많은 순 (행안부 2026.6 기준, 광주+전남 합산), 목록에 없는 값(주소 미상 등)은 맨 뒤
+    const POP = ['경기도', '서울특별시', '부산광역시', '경상남도', '전남광주통합특별시', '인천광역시', '경상북도', '대구광역시',
+      '충청남도', '전북특별자치도', '충청북도', '강원특별자치도', '대전광역시', '울산광역시', '제주특별자치도', '세종특별자치시'];
+    const rk = x => { const i = POP.indexOf(x); return i < 0 ? 99 : i; };
+    const opts = [...new Set(cur.rows.map(r => r[F.sido]))].map(i => dict.sido[i]).sort((x, y) => rk(x) - rk(y) || x.localeCompare(y, 'ko'));
     $('fSido').innerHTML = '<option value="">시도 전체</option>' + opts.map(s => `<option${s === keep ? ' selected' : ''}>${s}</option>`).join('');
     buildSggOptions();
   }
