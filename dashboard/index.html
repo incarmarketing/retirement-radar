@@ -140,6 +140,9 @@
   .seg{display:flex;background:#e7eaee;border-radius:7px;padding:2px;gap:2px}
   .seg button{border:0;background:none;font:inherit;font-size:11.5px;padding:3px 8px;border-radius:5px;cursor:pointer;color:var(--text-secondary);white-space:nowrap}
   .seg button.on{background:#fff;color:var(--accent);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  /* 굵게 바뀌어도 버튼 폭이 변하지 않도록 굵은 글자 폭을 미리 확보 */
+  .seg button{display:inline-flex;flex-direction:column;align-items:center}
+  .seg button::after{content:attr(data-t);font-weight:700;height:0;visibility:hidden;overflow:hidden;pointer-events:none}
   .map-wrap{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.75fr) minmax(195px,1fr);gap:10px;align-items:stretch}
   #kmap{width:100%;height:100%;min-height:0}
   #kmap path{stroke:#fff;stroke-width:.8;cursor:pointer;transition:opacity .15s}
@@ -421,7 +424,7 @@
 
 <script>
   // 배포 버전: 파일을 바꿀 때마다 숫자를 올리면 브라우저 캐시 대신 새 파일을 받음
-  window.APP_VER = '2026121530';
+  window.APP_VER = '2026121531';
   ['data.js', 'edu.js', 'exam.js', 'korea_map.js'].forEach(f => document.write(`<script src="${f}?v=${window.APP_VER}"><\/script>`));
 </script>
 <script>
@@ -492,7 +495,7 @@
       const row = O.sido_size.rows[i];
       return key === '10~299인' ? ['10~29인', '30~99인', '100~299인'].reduce((s, k) => s + row[LABELS.indexOf(k)], 0) : row[LABELS.indexOf(key)]; };
     let key = '10~299인';
-    $('mapSeg').innerHTML = SEG.map(([k, l]) => `<button data-k="${k}" class="${k === key ? 'on' : ''}">${l}</button>`).join('');
+    $('mapSeg').innerHTML = SEG.map(([k, l]) => `<button data-k="${k}" data-t="${l}" class="${k === key ? 'on' : ''}">${l}</button>`).join('');
     const svg = $('kmap'); svg.setAttribute('viewBox', `0 0 ${M.w} ${M.h}`);
     svg.innerHTML = M.regions.map((r, i) => `<g class="r" data-s="${r.name}"><path d="${r.d}"></path></g>`).join('') +
       M.regions.map(r => r.small ? `<text class="s" x="${r.lx}" y="${r.ly + 3}" data-l="${r.name}">${short(r.name)}</text>`
