@@ -263,6 +263,19 @@
   table.calc tr.hl td{font-weight:700;background:var(--accent-soft)}
   table.calc tr.pe td{font-weight:700;color:#0a7d2c}
   #tip{position:fixed;pointer-events:none;background:#191919;color:#fff;font-size:12px;padding:6px 9px;border-radius:6px;display:none;z-index:20;white-space:nowrap}
+  #tip.card-tip{padding:12px 14px;border-radius:10px;min-width:250px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+  .tt-h{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+  .tt-h b{font-size:14px}.tt-h span{font-size:11px;color:#aab4c3}
+  .tt-k{margin:8px 0 10px;padding:8px 10px;background:#2a3346;border-radius:7px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+  .tt-k span{font-size:11.5px;color:#c9d2e3}.tt-k b{font-size:18px;font-variant-numeric:tabular-nums}
+  .tt-t{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  .tt-t th{font-weight:500;font-size:11px;color:#8f9bb0;text-align:center;padding:0 4px 4px;border-bottom:1px solid #3a4459}
+  .tt-t td{padding:3px 4px;font-size:12px;color:#c9d2e3}
+  .tt-t td.n{text-align:right}
+  .tt-t td.b{width:64px}.tt-t td.b i{display:block;height:6px;border-radius:0 3px 3px 0;background:#6aabf1}
+  .tt-t tr.on td{color:#fff;font-weight:700}.tt-t tr.on td.b i{background:#84b9f3}
+  .tt-t tr.sum td{border-top:1px solid #3a4459;color:#fff;padding-top:5px}
+  .tt-f{margin-top:8px;font-size:11px;color:#8f9bb0;display:flex;justify-content:space-between;gap:12px}
   .modal{position:fixed;inset:0;background:rgba(10,16,30,.45);display:none;align-items:center;justify-content:center;z-index:30}
   .modal.on{display:flex}
   .modal .box{background:#fff;border-radius:12px;padding:20px 24px;max-width:760px;font-size:12.5px;line-height:1.8;color:var(--text-secondary)}
@@ -370,8 +383,9 @@
     if (a >= 1e4) return fmt(v / 1e4) + '만원';
     return fmt(v) + '원'; };
   const tip = $('tip');
-  const showTip = (e, h) => { tip.innerHTML = h; tip.style.display = 'block';
-    tip.style.left = Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8) + 'px'; tip.style.top = (e.clientY + 14) + 'px'; };
+  const showTip = (e, h, card) => { tip.innerHTML = h; tip.classList.toggle('card-tip', !!card); tip.style.display = 'block';
+    tip.style.left = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8) + 'px';
+    tip.style.top = Math.max(8, Math.min(e.clientY + 16, innerHeight - tip.offsetHeight - 8)) + 'px'; };
   const hideTip = () => tip.style.display = 'none';
   const SHORT = {'서울특별시':'서울','부산광역시':'부산','대구광역시':'대구','인천광역시':'인천','대전광역시':'대전','울산광역시':'울산',
     '세종특별자치시':'세종','경기도':'경기','강원특별자치도':'강원','충청북도':'충북','충청남도':'충남','전북특별자치도':'전북',
@@ -426,8 +440,23 @@
     const go = s => { hideTip(); pendingSido = s; openBand(key === '10~299인' ? '30~99인' : key); };
     const hl = s => { svg.classList.toggle('dim', !!s); svg.querySelectorAll('g.r').forEach(g => g.classList.toggle('hl', g.dataset.s === s));
       $('mapRank').querySelectorAll('.rk').forEach(r => r.classList.toggle('hl', r.dataset.s === s)); };
+    const BANDS5 = ['10인 미만', '10~29인', '30~99인', '100~299인', '300인 이상'];
+    // 지역 툴팁: 선택 규모 요약 → 규모별 법인 수·비중 표 → 전국 대비
+    function tipHtml(name, vals, rank) {
+      const i = M.regions.findIndex(r => r.name === name), v = vals[i], tot = vals.reduce((a, b) => a + b, 0);
+      const rows = BANDS5.map(k => [k, val(name, k)]), all = rows.reduce((a, r) => a + r[1], 0), mx = Math.max(...rows.map(r => r[1]));
+      const sel = k => key === '10~299인' ? ['10~29인', '30~99인', '100~299인'].includes(k) : k === key;
+      return `<div class="tt-h"><b>${name}</b><span>전국 ${rank}위 / ${M.regions.length}</span></div>
+        <div class="tt-k"><span>${key === '10~299인' ? '10~299인 합계' : key} 법인</span><b>${fmt(v)}개소</b></div>
+        <table class="tt-t"><thead><tr><th>규모</th><th>법인 수</th><th>비중</th><th></th></tr></thead><tbody>` +
+        rows.map(([k, n]) => `<tr class="${sel(k) ? 'on' : ''}"><td>${k}</td><td class="n">${fmt(n)}</td><td class="n">${all ? (n / all * 100).toFixed(1) : 0}%</td>
+          <td class="b"><i style="width:${mx ? n / mx * 100 : 0}%"></i></td></tr>`).join('') +
+        `<tr class="sum"><td>계</td><td class="n">${fmt(all)}</td><td class="n">100%</td><td></td></tr></tbody></table>
+        <div class="tt-f"><span>선택 규모 전국 대비 ${tot ? (v / tot * 100).toFixed(1) : 0}%</span><span>클릭 시 목록 이동</span></div>`;
+    }
     function draw() {
       const vals = M.regions.map(r => val(r.name, key)), sorted = [...vals].sort((a, b) => a - b);
+      const rankOf = n => [...M.regions.map((r, i) => [r.name, vals[i]])].sort((a, b) => b[1] - a[1]).findIndex(x => x[0] === n) + 1;
       const q = RAMP.map((_, i) => sorted[Math.floor(i / RAMP.length * sorted.length)]);   // 분위수 구간
       const cls = v => { let c = 0; q.forEach((t, i) => { if (v >= t) c = i; }); return c; };
       M.regions.forEach((r, i) => {
@@ -437,15 +466,15 @@
         svg.querySelector(`[data-l="${r.name}"]`).setAttribute('fill', col);
         const tv = svg.querySelector(`[data-v="${r.name}"]`);
         if (tv) { tv.setAttribute('fill', col); tv.textContent = vals[i] >= 10000 ? (vals[i] / 10000).toFixed(1) + '만' : fmt(vals[i]); }
-        g.onmousemove = e => { hl(r.name); showTip(e, `<b>${r.name}</b><br>${SEG.find(x => x[0] === key)[1]} 법인 ${fmt(vals[i])}개소<br>` +
-          ['10인 미만', '10~29인', '30~99인', '100~299인', '300인 이상'].map(k => `${k} ${fmt(val(r.name, k))}`).join(' · ') + '<br>클릭 시 목록 이동'); };
+        g.onmousemove = e => { hl(r.name); showTip(e, tipHtml(r.name, vals, rankOf(r.name)), true); };
         g.onmouseleave = () => { hl(null); hideTip(); };
         g.onclick = () => go(r.name);
       });
       const rank = M.regions.map((r, i) => [r.name, vals[i]]).sort((a, b) => b[1] - a[1]), mx = rank[0][1];
       $('mapRank').innerHTML = rank.map(([n, v], i) => `<div class="rk" data-s="${n}"><span class="no">${i + 1}</span><span>${short(n)}</span>
         <span class="bar" style="width:${Math.max(v / mx * 100, 1)}%;background:${RAMP[cls(v)]}"></span><span class="v">${fmt(v)}</span></div>`).join('');
-      $('mapRank').querySelectorAll('.rk').forEach(el => { el.onmouseenter = () => hl(el.dataset.s); el.onmouseleave = () => hl(null); el.onclick = () => go(el.dataset.s); });
+      $('mapRank').querySelectorAll('.rk').forEach(el => { el.onmousemove = e => { hl(el.dataset.s); showTip(e, tipHtml(el.dataset.s, vals, rankOf(el.dataset.s)), true); };
+        el.onmouseleave = () => { hl(null); hideTip(); }; el.onclick = () => go(el.dataset.s); });
       $('mapLegend').innerHTML = `<span>적음</span><span class="sw">${RAMP.map(c => `<i style="background:${c}"></i>`).join('')}</span><span>많음</span>
         <span style="margin-left:auto">지역·순위 클릭 시 해당 시도 목록</span>`;
     }
