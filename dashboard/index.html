@@ -56,7 +56,9 @@
   .fbar input[type=number]{-moz-appearance:textfield}
   .fbar select:focus,.fbar input:focus{border-color:var(--accent)}
   .fbar select{width:118px}
-  .csel{position:relative;width:128px;flex:none}
+  .csel:has(#fType){width:124px}
+  .tyi{color:#b45309;font-weight:500}
+  .csel{position:relative;width:116px;flex:none}
   .csel>select{display:none}
   .csel-btn{width:100%;height:32px;font:inherit;font-size:12.5px;padding:0 26px 0 10px;border:1px solid var(--line);border-radius:6px;background:#fff;
        color:var(--text-primary);text-align:center;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
@@ -70,8 +72,8 @@
   .csel-list div:hover{background:var(--accent-soft)}
   .csel-list div.on{color:var(--accent);font-weight:700}
   .csel-list::-webkit-scrollbar{width:6px}.csel-list::-webkit-scrollbar-thumb{background:#d3d8df;border-radius:3px}
-  .fbar input[type=text]{flex:1;min-width:120px;max-width:200px}
-  .fbar input.num{width:92px}.fbar input.num.w{width:150px}
+  .fbar input[type=text]{flex:1;min-width:92px;max-width:200px}
+  .fbar input.num{width:84px}.fbar input.num.w{width:140px}
   .fbar .chk{display:flex;align-items:center;gap:5px;font-size:12.5px;color:var(--text-secondary);white-space:nowrap;cursor:pointer}
   .acts{display:flex;align-items:center;gap:6px}
   .acts>button{font:inherit;font-size:12.5px;height:34px;padding:0 14px;border:1px solid var(--line);border-radius:7px;background:#fff;cursor:pointer}
@@ -383,6 +385,7 @@
       <div class="fbar" id="filters">
         <select id="fSido"><option value="">시도 전체</option></select>
         <select id="fSgg"><option value="">시군구 전체</option></select>
+        <select id="fType"><option value="">법인·개인 전체</option><option value="0">법인</option><option value="1">개인</option></select>
         <input type="text" id="fName" placeholder="사업장명 검색">
         <input type="text" id="fInd" placeholder="업종명 검색">
         <input type="number" id="fMin" min="0" placeholder="최소 인원" class="num">
@@ -409,7 +412,7 @@
 
 <script>
   // 배포 버전: 파일을 바꿀 때마다 숫자를 올리면 브라우저 캐시 대신 새 파일을 받음
-  window.APP_VER = '2026121511';
+  window.APP_VER = '2026121512';
   ['data.js', 'edu.js', 'exam.js', 'korea_map.js'].forEach(f => document.write(`<script src="${f}?v=${window.APP_VER}"><\/script>`));
 </script>
 <script>
@@ -445,7 +448,7 @@
   const sumB = (ks, f) => ks.reduce((s, k) => s + B[k][f], 0);
   const core = ['30~99인', '100~299인'];
   $('kpis').innerHTML = [
-    ['가입 법인', fmt(O.active_corp), `개소 · 영업대상 추정 ${fmt(O.corp_clean)}`],
+    ['가입 사업장', fmt(O.active_corp + O.active_indiv), `개소 · 법인 ${fmt(O.active_corp)} · 개인 ${fmt(O.active_indiv)}`],
     ['핵심 타깃 (30~299인)', fmt(sumB(core, 'cnt')), '개소 · 28~29년 의무화'],
     ['확산 타깃 (10~29인)', fmt(B['10~29인'].cnt), '개소 · 29년 의무화'],
     ['핵심 타깃 가입자', fmt(sumB(core, 'members')), '명 · 국민연금 가입자 수'],
@@ -639,7 +642,7 @@
 
   // [헤더, 키, 고정폭(px) 또는 가변비율(r)]
   const COLS = [
-    ['순위', null, 46], ['사업장명', 'name', 'r30'], ['사업자번호', 'bizno6', 90], ['지역', 'region', 'r22'], ['도로명', 'addr', 'r17'],
+    ['순위', null, 46], ['사업장명', 'name', 'r30'], ['구분', 'type', 56], ['사업자번호', 'bizno6', 90], ['지역', 'region', 'r22'], ['도로명', 'addr', 'r17'],
     ['업종', 'ind', 'r31'], ['가입자', 'members', 66], ['평균소득(만원)', 'income_k', 114], ['당월 취득/상실', 'netc', 116], ['적용연도', 'adpt_year', 80],
   ];
   function roadOnly(ad, sgg) {
@@ -656,15 +659,16 @@
     if (k === 'region') return dict.sido[r[F.sido]] + ' ' + dict.sgg[r[F.sgg]];
     if (k === 'sido' || k === 'sgg' || k === 'ind' || k === 'addr') return dict[k][r[F[k]]];
     if (k === 'netc') return r[F.new] - r[F.lost];
+    if (k === 'type') return r[F.type] ? '개인' : '법인';
     return r[F[k]];
   };
 
   function applyFilter() {
     const s = $('fSido').value, g = $('fSgg').value, nm = $('fName').value.trim(), ind = $('fInd').value.trim();
     const mn = +$('fMin').value || 0, inc = (+$('fInc').value || 0) * 10;
-    const ex = $('fExcl').checked, grow = $('fGrow').checked;
+    const ex = $('fExcl').checked, grow = $('fGrow').checked, ty = $('fType').value;
     filtered = cur.rows.filter(r =>
-      (!ex || r[F.flag] === 0) && (!s || dict.sido[r[F.sido]] === s) && (!g || dict.sgg[r[F.sgg]] === g) &&
+      (!ex || r[F.flag] === 0) && (ty === '' || r[F.type] === +ty) && (!s || dict.sido[r[F.sido]] === s) && (!g || dict.sgg[r[F.sgg]] === g) &&
       r[F.members] >= mn && r[F.income_k] >= inc && (!grow || r[F.new] > r[F.lost]) &&
       (!nm || r[F.name].includes(nm)) && (!ind || dict.ind[r[F.ind]].includes(ind)));
     if (!(sortKey === 'members' && sortDir === -1)) filtered.sort((a, c) => {   // 원본이 가입자 내림차순
@@ -703,7 +707,7 @@
     CSEL.push(sync); sync();
   }
   document.addEventListener('click', () => document.querySelectorAll('.csel.open').forEach(x => x.classList.remove('open')));
-  ['fSido', 'fSgg'].forEach(id => enhanceSelect($(id)));
+  ['fSido', 'fSgg', 'fType'].forEach(id => enhanceSelect($(id)));
   const syncSelects = () => CSEL.forEach(f => f());
 
   function render() {
@@ -722,7 +726,7 @@
       '<thead><tr>' + COLS.map(([l, k]) => `<th class="${k ? 'sort' : ''} ${k === sortKey ? (sortDir > 0 ? 'asc' : 'desc') : ''}" data-k="${k || ''}">${l}</th>`).join('') +
       '</tr></thead><tbody>' + filtered.slice(page * pageSize, (page + 1) * pageSize).map((r, i) => {
         const nc = r[F.new] - r[F.lost], reg = `${short(dict.sido[r[F.sido]])} ${dict.sgg[r[F.sgg]]}`, ind = dict.ind[r[F.ind]], ad = dict.addr[r[F.addr]];
-        return `<tr><td class="c">${fmt(page * pageSize + i + 1)}</td><td title="${r[F.name]}">${r[F.name]}</td><td class="c">${r[F.bizno6]}</td>
+        return `<tr><td class="c">${fmt(page * pageSize + i + 1)}</td><td title="${r[F.name]}">${r[F.name]}</td><td class="c">${r[F.type] ? '<span class="tyi">개인</span>' : '법인'}</td><td class="c">${r[F.bizno6]}</td>
           <td title="${reg}">${reg}</td><td class="addr" title="${ad}">${roadOnly(ad, dict.sgg[r[F.sgg]])}</td><td title="${ind}">${ind}</td><td class="n">${fmt(r[F.members])}</td>
           <td class="n">${fmt(r[F.income_k] / 10)}</td>
           <td class="c"><span class="${r[F.new] ? 'pos' : ''}">+${r[F.new]}</span> / <span class="${r[F.lost] ? 'neg' : ''}">-${r[F.lost]}</span></td>
@@ -779,9 +783,9 @@
   document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { showTab(b.dataset.tab); render(); });
 
   $('fSido').onchange = () => { $('fSgg').value = ''; buildSggOptions(); page = 0; render(); };
-  ['fSgg', 'fExcl', 'fGrow'].forEach(id => $(id).onchange = () => { page = 0; render(); });
+  ['fSgg', 'fType', 'fExcl', 'fGrow'].forEach(id => $(id).onchange = () => { page = 0; render(); });
   ['fName', 'fInd', 'fMin', 'fInc'].forEach(id => { let t; $(id).oninput = () => { clearTimeout(t); t = setTimeout(() => { page = 0; render(); }, 250); }; });
-  $('reset').onclick = () => { ['fSido', 'fSgg', 'fName', 'fInd', 'fMin', 'fInc'].forEach(id => $(id).value = '');
+  $('reset').onclick = () => { ['fSido', 'fSgg', 'fType', 'fName', 'fInd', 'fMin', 'fInc'].forEach(id => $(id).value = '');
     $('fExcl').checked = true; $('fGrow').checked = false; sortKey = 'members'; sortDir = -1; buildSggOptions(); page = 0; render(); };
   // 웹폰트 로드 후 행 높이가 바뀌므로 다시 맞춤
   if (document.fonts) document.fonts.ready.then(() => { if (cur && $('v-list').classList.contains('on')) render(); });
@@ -790,9 +794,9 @@
   // ── CSV 다운로드 (필터 결과 전체) ─────────────
   $('dl').onclick = () => {
     if (!cur) return;
-    const H = ['사업장명', '사업자번호(앞6)', '시도', '시군구', '도로명주소', '업종', '가입자', '평균소득(만원)', '연적립금(만원)', '당월취득', '당월상실', '적용연도'];
+    const H = ['사업장명', '구분', '사업자번호(앞6)', '시도', '시군구', '도로명주소', '업종', '가입자', '평균소득(만원)', '연적립금(만원)', '당월취득', '당월상실', '적용연도'];
     const esc = v => { v = String(v ?? ''); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
-    const lines = [H.join(',')].concat(filtered.map(r => [r[F.name], r[F.bizno6], dict.sido[r[F.sido]], dict.sgg[r[F.sgg]], dict.addr[r[F.addr]],
+    const lines = [H.join(',')].concat(filtered.map(r => [r[F.name], r[F.type] ? '개인' : '법인', r[F.bizno6], dict.sido[r[F.sido]], dict.sgg[r[F.sgg]], dict.addr[r[F.addr]],
       dict.ind[r[F.ind]], r[F.members], Math.round(r[F.income_k] / 10), r[F.contrib_m], r[F.new], r[F.lost], r[F.adpt_year] || ''].map(esc).join(',')));
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }));

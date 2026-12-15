@@ -5,7 +5,7 @@
 입력: data/processed/nps_bplc_<YYYYMM>_clean.csv (가장 최근)
 산출 (index.html이 file:// 로도 바로 읽도록 JS 파일로 저장):
   - dashboard/data.js            개요 집계 (규모×형태, 규모별 지표, 시도×규모)
-  - dashboard/data/band_*.js     규모별 가입중 법인 상세 목록 (클릭 시에만 로드)
+  - dashboard/data/band_*.js     규모별 가입중 사업장(법인+개인) 상세 목록 (클릭 시에만 로드)
 """
 import json
 import sys
@@ -22,7 +22,7 @@ BAND_FILE = {"10인 미만": "band_lt10", "10~29인": "band_10_29", "30~99인": 
 # 원본 업종명 중 의미가 불분명한 값 → 화면 표시명
 IND_LABEL = {"BIZ_NO미존재사업장": "업종 미상(국세청 업종 미연계)", "해당없음": "업종 미상(해당없음)"}
 FIELDS = ["name", "bizno6", "sido", "sgg", "addr", "ind", "members", "income_k",
-          "contrib_m", "fee_m", "new", "lost", "adpt_year", "flag"]
+          "contrib_m", "fee_m", "new", "lost", "adpt_year", "flag", "type"]
 
 
 def latest_clean() -> Path:
@@ -56,6 +56,7 @@ def encode_band(t: pd.DataFrame) -> dict:
         (t["fee_y1_est"].fillna(0) / 10000).round().astype(int).tolist(),          # 만원
         t["new_cnt"].tolist(), t["lost_cnt"].tolist(),
         t["adpt_year"].fillna(0).astype(int).tolist(), t["flag"].tolist(),
+        (t["type_nm"] == "개인").astype(int).tolist(),                              # 0 법인 · 1 개인
     ))
     return {"fields": FIELDS, "dict": dicts, "rows": [list(r) for r in rows]}
 
@@ -66,7 +67,7 @@ def main():
                      dtype={"bzowr_rgst_no": str, "status": str, "wkpl_type": str, "zip": str, "sgg_nm": str})
     df["sgg_nm"] = df["sgg_nm"].fillna("-")
     act = df[df["status"] == "1"]
-    corp_all = act[act["type_nm"] == "법인"]
+    corp_all = act                       # 사외적립 의무화는 법인·개인 사업장 모두 해당 → 둘 다 포함
     corp = corp_all[~corp_all["public_flag"] & ~corp_all["site_flag"]]   # 영업 비대상 제외
 
     # ── 개요 집계 ─────────────────────────────────────
@@ -90,6 +91,8 @@ def main():
         "active_corp": int(by_type.get("법인", 0)),
         "active_indiv": int(by_type.get("개인", 0)),
         "corp_clean": int(len(corp)),
+        "band_type": {k: {"법인": int(v.get("법인", 0)), "개인": int(v.get("개인", 0))}
+                      for k, v in corp_all.groupby(["size_band", "type_nm"]).size().unstack(fill_value=0).reindex(S.SIZE_LABELS, fill_value=0).to_dict("index").items()},
         "excluded_public": int(corp_all["public_flag"].sum()),
         "excluded_site": int((corp_all["site_flag"] & ~corp_all["public_flag"]).sum()),
         "size_labels": S.SIZE_LABELS,
@@ -111,7 +114,7 @@ def main():
     write_js(S.DASH_DIR / "data.js", "window.NPS_OVERVIEW", overview)
     print(f"[done] data.js (개요)")
 
-    # ── 규모별 상세 목록 (가입중 법인 전체) ─────────────────────
+    # ── 규모별 상세 목록 (가입중 사업장 전체: 법인+개인) ─────────────────────
     for band, fname in BAND_FILE.items():
         t = corp_all[corp_all["size_band"] == band]
         out = S.DASH_DIR / "data" / f"{fname}.js"
