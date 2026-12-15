@@ -394,7 +394,7 @@
 
 <script>
   // 배포 버전: 파일을 바꿀 때마다 숫자를 올리면 브라우저 캐시 대신 새 파일을 받음
-  window.APP_VER = '2026121504';
+  window.APP_VER = '2026121505';
   ['data.js', 'edu.js', 'korea_map.js'].forEach(f => document.write(`<script src="${f}?v=${window.APP_VER}"><\/script>`));
 </script>
 <script>
@@ -592,7 +592,7 @@
     $('listTitle').textContent = `법인 목록 · ${band}`;
     const ld = $('loading');
     if (!(window.NPS_BAND && window.NPS_BAND[band])) {
-      ld.textContent = `${band} 데이터 불러오는 중… (${fmt(O.band_all[band])}건)`; ld.classList.remove('hide');
+      ld.textContent = '불러오는 중'; ld.classList.remove('hide');
       $('list').innerHTML = '';
     }
     try { cur = await loadBand(band); } catch (e) { ld.textContent = `데이터 파일 없음: ${e.message} → 02 스크립트 실행`; return; }
