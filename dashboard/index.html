@@ -419,7 +419,7 @@
 
 <script>
   // 배포 버전: 파일을 바꿀 때마다 숫자를 올리면 브라우저 캐시 대신 새 파일을 받음
-  window.APP_VER = '2026121520';
+  window.APP_VER = '2026121521';
   ['data.js', 'edu.js', 'exam.js', 'korea_map.js'].forEach(f => document.write(`<script src="${f}?v=${window.APP_VER}"><\/script>`));
 </script>
 <script>
@@ -481,8 +481,8 @@
   // ── 개요: 시도별 누적막대 ────────────────────
   // ── 홈: 시도 지도 (규모 선택 → 단계구분도) ─────
   {
-    const M = window.KOREA_MAP, SEG = [['10~299인', '10~299인 합계'], ['10인 미만', '~9인'], ['10~29인', '10~29'],
-      ['30~99인', '30~99'], ['100~299인', '100~299'], ['300인 이상', '300+']];
+    const M = window.KOREA_MAP, SEG = [['10~299인', '10~299인 합계'], ['300인 이상', '300+'], ['100~299인', '100~299'],
+      ['30~99인', '30~99'], ['10~29인', '10~29'], ['10인 미만', '~9인']];
     const RAMP = ['#cce3fd', '#9dc8f7', '#6aabf1', '#338ced', '#2370cd', '#1757ac', '#0e3d7e'];
     const val = (sido, key) => { const i = O.sido_size.sido.indexOf(sido); if (i < 0) return 0;
       const row = O.sido_size.rows[i];
@@ -496,7 +496,7 @@
     const go = s => { hideTip(); pendingSido = s; openBand(key === '10~299인' ? '30~99인' : key); };
     const hl = s => { svg.classList.toggle('dim', !!s); svg.querySelectorAll('g.r').forEach(g => g.classList.toggle('hl', g.dataset.s === s));
       $('mapRank').querySelectorAll('.rk').forEach(r => r.classList.toggle('hl', r.dataset.s === s)); };
-    const BANDS5 = ['10인 미만', '10~29인', '30~99인', '100~299인', '300인 이상'];
+    const BANDS5 = ['300인 이상', '100~299인', '30~99인', '10~29인', '10인 미만'];
     // 지역 툴팁: 선택 규모 요약 → 규모별 법인 수·비중 표 → 전국 대비
     function tipHtml(name, vals, rank) {
       const i = M.regions.findIndex(r => r.name === name), v = vals[i], tot = vals.reduce((a, b) => a + b, 0);
