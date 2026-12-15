@@ -419,7 +419,7 @@
 
 <script>
   // 배포 버전: 파일을 바꿀 때마다 숫자를 올리면 브라우저 캐시 대신 새 파일을 받음
-  window.APP_VER = '2026121515';
+  window.APP_VER = '2026121516';
   ['data.js', 'edu.js', 'exam.js', 'korea_map.js'].forEach(f => document.write(`<script src="${f}?v=${window.APP_VER}"><\/script>`));
 </script>
 <script>
@@ -448,7 +448,7 @@
 
 
   // ── 사이드바 규모 메뉴 ──────────────────────
-  $('bandNav').innerHTML = LABELS.map(k => `<button class="nav" data-view="list" data-band="${k}">
+  $('bandNav').innerHTML = [...LABELS].reverse().map(k => `<button class="nav" data-view="list" data-band="${k}">
       <span>${k}<span class="yr">${String(O.mandate_year[k]).slice(2)}년</span></span><span class="cnt">${fmt(O.band_all[k])}</span></button>`).join('');
 
   // ── 개요: KPI ──────────────────────────────
