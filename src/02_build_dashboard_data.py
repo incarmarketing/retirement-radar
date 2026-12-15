@@ -22,7 +22,7 @@ BAND_FILE = {"10인 미만": "band_lt10", "10~29인": "band_10_29", "30~99인": 
 # 원본 업종명 중 의미가 불분명한 값 → 화면 표시명
 IND_LABEL = {"BIZ_NO미존재사업장": "업종 미상(국세청 업종 미연계)", "해당없음": "업종 미상(해당없음)"}
 FIELDS = ["name", "bizno6", "sido", "sgg", "addr", "ind", "members", "income_k",
-          "contrib_m", "fee_m", "new", "lost", "adpt_year", "flag", "type"]
+          "contrib_m", "fee_m", "new", "lost", "adpt_year", "flag", "type", "past_m"]
 
 
 def latest_clean() -> Path:
@@ -57,6 +57,7 @@ def encode_band(t: pd.DataFrame) -> dict:
         t["new_cnt"].tolist(), t["lost_cnt"].tolist(),
         t["adpt_year"].fillna(0).astype(int).tolist(), t["flag"].tolist(),
         (t["type_nm"] == "개인").astype(int).tolist(),                              # 0 법인 · 1 개인
+        (t["past_est"].fillna(0) / 10000).round().astype(int).tolist(),            # 과거 누적분 만원
     ))
     return {"fields": FIELDS, "dict": dicts, "rows": [list(r) for r in rows]}
 
@@ -66,6 +67,12 @@ def main():
     df = pd.read_csv(src, encoding=S.OUT_ENCODING, low_memory=False,
                      dtype={"bzowr_rgst_no": str, "status": str, "wkpl_type": str, "zip": str, "sgg_nm": str})
     df["sgg_nm"] = df["sgg_nm"].fillna("-")
+    # 과거 누적분(퇴직금 부채) 추정 = 가입자 × 월평균임금(추정) × 근속연수
+    #   근속연수 = min(규모별 평균 근속, 사업장 업력) · 업력 = 기준시점 − (적용연도 + 0.5), 최소 0.5년
+    avg_ten = df["size_band"].map(S.TENURE_BY_SIZE)
+    age = (S.DATA_REF_YEAR - (df["adpt_year"] + 0.5)).clip(lower=0.5)
+    df["tenure_est"] = pd.concat([avg_ten, age.fillna(avg_ten)], axis=1).min(axis=1)
+    df["past_est"] = df["members"] * df["avg_income_est"].fillna(0) * df["tenure_est"]
     act = df[df["status"] == "1"]
     corp_all = act                       # 사외적립 의무화는 법인·개인 사업장 모두 해당 → 둘 다 포함
     corp = corp_all[~corp_all["public_flag"] & ~corp_all["site_flag"]]   # 영업 비대상 제외
@@ -79,6 +86,7 @@ def main():
     band_stat = (corp.groupby("size_band")
                      .agg(cnt=("members", "size"), members=("members", "sum"),
                           contrib=("annual_contrib_est", "sum"), fee=("fee_y1_est", "sum"),
+                          past=("past_est", "sum"), tenure=("tenure_est", "mean"),
                           fee_med=("fee_y1_est", "median"), inc_med=("avg_income_est", "median"))
                      .reindex(S.SIZE_LABELS).fillna(0))
     band_all = corp_all.groupby("size_band").size().reindex(S.SIZE_LABELS).fillna(0)
@@ -108,6 +116,8 @@ def main():
             "nps_rate": S.NPS_RATE_BY_YEAR.get(int(str(df["data_ym"].iloc[0])[:4]), 0.095),
             "income_cap": S.NPS_INCOME_CAP,
             "accum_per_head": S.ACCUM_PER_HEAD,
+            "tenure_by_size": S.TENURE_BY_SIZE,
+            "tenure_source": S.TENURE_SOURCE,
             "fee_rate": S.ADVISORY_FEE_RATE,
         },
     }

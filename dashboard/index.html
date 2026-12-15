@@ -419,7 +419,7 @@
 
 <script>
   // 배포 버전: 파일을 바꿀 때마다 숫자를 올리면 브라우저 캐시 대신 새 파일을 받음
-  window.APP_VER = '2026121522';
+  window.APP_VER = '2026121523';
   ['data.js', 'edu.js', 'exam.js', 'korea_map.js'].forEach(f => document.write(`<script src="${f}?v=${window.APP_VER}"><\/script>`));
 </script>
 <script>
@@ -465,14 +465,16 @@
   // ── 개요: 규모별 표 ─────────────────────────
   {
     const tot = f => LABELS.reduce((s, k) => s + B[k][f], 0);
-    const MK = O.market.bands, MT = O.market.total;
+    const MK = O.market.bands, MT = O.market.total, TEN = (O.assumptions || {}).tenure_by_size || {};
+    // 과거 누적분(전체 시장) = 퇴직연금 미가입 근로자 × 월평균임금(가입사업장 추정) × 규모별 평균 근속
+    const pastMk = k => { const b = B[k], m = MK[k] || {}; return b.members ? (m.not_joined || 0) * (b.contrib / b.members) * (TEN[k] || 0) : 0; };
     $('bandTable').innerHTML = `<thead>
-        <tr><th rowspan="2">규모</th><th rowspan="2">의무화</th><th colspan="3" class="hgrp">전체 시장 (2025 퇴직연금통계)</th><th colspan="2" class="hgrp">국민연금 가입사업장</th></tr>
-        <tr><th>도입대상</th><th>도입률</th><th>미도입</th><th>사업장 수</th><th>연 적립금*</th></tr></thead><tbody>` +
+        <tr><th rowspan="2">규모</th><th rowspan="2">의무화</th><th colspan="4" class="hgrp">전체 시장 (2025 퇴직연금통계)</th><th colspan="2" class="hgrp">국민연금 가입사업장</th></tr>
+        <tr><th>도입대상</th><th>도입률</th><th>미도입</th><th>과거 누적분*</th><th>사업장 수</th><th>연 적립금*</th></tr></thead><tbody>` +
       [...LABELS].reverse().map(k => { const b = B[k], m = MK[k] || { adopt_rate: 0, not_adopted: 0, target: 0 }; return `<tr class="click" data-band="${k}"><td class="c">${k}</td><td class="c">${O.mandate_year[k]}년</td>
-        <td class="n">${fmt(m.target || 0)}</td><td class="n">${m.adopt_rate.toFixed(1)}%</td><td class="n mk">${fmt(m.not_adopted)}</td>
+        <td class="n">${fmt(m.target || 0)}</td><td class="n">${m.adopt_rate.toFixed(1)}%</td><td class="n mk">${fmt(m.not_adopted)}</td><td class="n">${won(pastMk(k))}</td>
         <td class="n">${fmt(b.cnt)}</td><td class="n">${won(b.contrib)}</td></tr>`; }).join('') +
-      `<tr class="total"><td class="c">계</td><td class="c">-</td><td class="n">${fmt(MT.target || 0)}</td><td class="n">${MT.adopt_rate.toFixed(1)}%</td><td class="n mk">${fmt(MT.not_adopted)}</td>
+      `<tr class="total"><td class="c">계</td><td class="c">-</td><td class="n">${fmt(MT.target || 0)}</td><td class="n">${MT.adopt_rate.toFixed(1)}%</td><td class="n mk">${fmt(MT.not_adopted)}</td><td class="n">${won(LABELS.reduce((a, k) => a + pastMk(k), 0))}</td>
         <td class="n">${fmt(tot('cnt'))}</td><td class="n">${won(tot('contrib'))}</td></tr></tbody>`;
     $('bandDesc').textContent = '출처 : 2025 퇴직연금 통계, 국민연금 가입 사업장 · *추정';
     $('bandTable').querySelectorAll('tr.click').forEach(tr => tr.onclick = () => openBand(tr.dataset.band));
@@ -654,7 +656,7 @@
   // [헤더, 키, 고정폭(px) 또는 가변비율(r)]
   const COLS = [
     ['순위', null, 46], ['사업장명', 'name', 'r30'], ['구분', 'type', 56], ['사업자번호', 'bizno6', 90], ['지역', 'region', 'r22'], ['도로명', 'addr', 'r17'],
-    ['업종', 'ind', 'r31'], ['가입자', 'members', 66], ['평균소득(만원)', 'income_k', 114], ['당월 취득/상실', 'netc', 116], ['적용연도', 'adpt_year', 80],
+    ['업종', 'ind', 'r31'], ['가입자', 'members', 66], ['평균소득(만원)', 'income_k', 108], ['과거분(만원)', 'past_m', 104], ['당월 취득/상실', 'netc', 108], ['적용연도', 'adpt_year', 76],
   ];
   function roadOnly(ad, sgg) {
     const t = ad.split(' '), n = sgg.split(' ').length;
@@ -739,7 +741,7 @@
         const nc = r[F.new] - r[F.lost], reg = `${short(dict.sido[r[F.sido]])} ${dict.sgg[r[F.sgg]]}`, ind = dict.ind[r[F.ind]], ad = dict.addr[r[F.addr]];
         return `<tr><td class="c">${fmt(page * pageSize + i + 1)}</td><td title="${r[F.name]}">${r[F.name]}</td><td class="c">${r[F.type] ? '<span class="tyi">개인</span>' : '법인'}</td><td class="c">${r[F.bizno6]}</td>
           <td title="${reg}">${reg}</td><td class="addr" title="${ad}">${roadOnly(ad, dict.sgg[r[F.sgg]])}</td><td title="${ind}">${ind}</td><td class="n">${fmt(r[F.members])}</td>
-          <td class="n">${fmt(r[F.income_k] / 10)}</td>
+          <td class="n">${fmt(r[F.income_k] / 10)}</td><td class="n">${fmt(r[F.past_m] || 0)}</td>
           <td class="c"><span class="${r[F.new] ? 'pos' : ''}">+${r[F.new]}</span> / <span class="${r[F.lost] ? 'neg' : ''}">-${r[F.lost]}</span></td>
           <td class="c">${r[F.adpt_year] || '-'}</td></tr>`;
       }).join('') + '</tbody>';
@@ -805,10 +807,10 @@
   // ── CSV 다운로드 (필터 결과 전체) ─────────────
   $('dl').onclick = () => {
     if (!cur) return;
-    const H = ['사업장명', '구분', '사업자번호(앞6)', '시도', '시군구', '도로명주소', '업종', '가입자', '평균소득(만원)', '연적립금(만원)', '당월취득', '당월상실', '적용연도'];
+    const H = ['사업장명', '구분', '사업자번호(앞6)', '시도', '시군구', '도로명주소', '업종', '가입자', '평균소득(만원)', '과거누적분(만원)', '연적립금(만원)', '당월취득', '당월상실', '적용연도'];
     const esc = v => { v = String(v ?? ''); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
     const lines = [H.join(',')].concat(filtered.map(r => [r[F.name], r[F.type] ? '개인' : '법인', r[F.bizno6], dict.sido[r[F.sido]], dict.sgg[r[F.sgg]], dict.addr[r[F.addr]],
-      dict.ind[r[F.ind]], r[F.members], Math.round(r[F.income_k] / 10), r[F.contrib_m], r[F.new], r[F.lost], r[F.adpt_year] || ''].map(esc).join(',')));
+      dict.ind[r[F.ind]], r[F.members], Math.round(r[F.income_k] / 10), r[F.past_m] || 0, r[F.contrib_m], r[F.new], r[F.lost], r[F.adpt_year] || ''].map(esc).join(',')));
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
     a.download = `사업장목록_${curBand}_${O.data_ym}_${filtered.length}건.csv`; a.click();
@@ -820,6 +822,9 @@
     · 출처: 공공데이터포털 「국민연금공단_국민연금 가입 사업장 내역」(${O.data_ym}) · 공개 범위: 가입자 3인 이상 법인, 10인 이상 개인사업장<br>
     · 평균소득 = 당월고지금액 ÷ 가입자수 ÷ 보험료율 ${(A.nps_rate * 100).toFixed(1)}% (기준소득월액 상한 ${fmt(A.income_cap / 1e4)}만원·비과세 미포함 → 과소추정)<br>
     · 연 적립금 = 평균소득 × 가입자수 (연간 임금총액의 1/12)<br>
+    · 과거 누적분(퇴직금 부채 추정) = 가입자수 × 평균소득 × 근속연수 · 근속연수 = min(규모별 평균 근속, 사업장 업력)<br>
+    &nbsp;&nbsp;규모별 평균 근속: ${Object.entries((A.tenure_by_size) || {}).map(([k, v]) => k + ' ' + v + '년').join(' · ')} (${A.tenure_source || ''})<br>
+    &nbsp;&nbsp;전체 시장 과거 누적분 = 퇴직연금 미가입 근로자 × 규모별 평균소득 × 평균 근속 · 의무화는 시행 이후 근속분부터 적용되어 과거분 적립은 선택 사항<br>
     · 퇴직연금 기도입 여부 식별 불가 → 적립금 합계는 도입 사업장 포함 전체 규모<br>
     · 영업 비대상 추정 제외(사업장명 키워드): 공공·학교 ${fmt(O.excluded_public)}개소, 건설현장 단위 ${fmt(O.excluded_site)}개소<br>
     · 사업자등록번호는 원본에서 앞 6자리만 제공`;
