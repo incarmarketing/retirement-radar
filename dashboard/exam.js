@@ -37,12 +37,12 @@
     <h2>2027년 일정</h2>
     <table class="t et ex" id="exTable"></table>
     <h2 style="margin-top:18px">합격 후 활동까지</h2>
-    <ul class="bl">
-      <li>① 시험 합격</li>
-      <li>② 투자자문사와 위탁계약</li>
-      <li>③ 등록교육 이수 (펀드투자권유대행인 + 자문·일임)</li>
-      <li>④ 금융투자협회 등록 → 투자권유 가능 (등록 전 권유 금지)</li>
-    </ul>
+    <div class="flow4">
+      <div class="fb"><span class="n">1</span><b>시험 합격</b><em>펀드투자권유대행인</em></div>
+      <div class="fb"><span class="n">2</span><b>위탁계약</b><em>투자자문사와 체결</em></div>
+      <div class="fb"><span class="n">3</span><b>등록교육 이수</b><em>펀드 + 자문·일임</em></div>
+      <div class="fb last"><span class="n">4</span><b>협회 등록</b><em>등록 후 투자권유 가능</em></div>
+    </div>
   </div>
   <div class="stack">
     <div class="card">
