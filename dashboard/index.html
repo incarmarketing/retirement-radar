@@ -392,8 +392,7 @@
     <section class="view" id="v-list">
       <div class="top">
         <div><h1 id="listTitle"></h1></div>
-        <div class="acts"><button id="reset">초기화</button><button class="primary" id="dl">CSV 다운로드</button>
-          <div class="tabs"><button class="on" data-tab="table">목록</button><button data-tab="dist">지역·업종 분포</button></div></div>
+        <div class="acts"><button id="reset">초기화</button><button class="primary" id="dl">CSV 다운로드</button></div>
       </div>
       <div class="fbar" id="filters">
         <select id="fSido"><option value="">시도 전체</option></select>
@@ -425,7 +424,7 @@
 
 <script>
   // 배포 버전: 파일을 바꿀 때마다 숫자를 올리면 브라우저 캐시 대신 새 파일을 받음
-  window.APP_VER = '2026121525';
+  window.APP_VER = '2026121526';
   ['data.js', 'edu.js', 'exam.js', 'korea_map.js'].forEach(f => document.write(`<script src="${f}?v=${window.APP_VER}"><\/script>`));
 </script>
 <script>
