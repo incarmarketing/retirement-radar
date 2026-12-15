@@ -394,7 +394,7 @@
 
 <script>
   // 배포 버전: 파일을 바꿀 때마다 숫자를 올리면 브라우저 캐시 대신 새 파일을 받음
-  window.APP_VER = '2026121503';
+  window.APP_VER = '2026121504';
   ['data.js', 'edu.js', 'korea_map.js'].forEach(f => document.write(`<script src="${f}?v=${window.APP_VER}"><\/script>`));
 </script>
 <script>
@@ -449,7 +449,7 @@
         <td class="n">${fmt(b.cnt)}</td><td class="n">${won(b.contrib)}</td></tr>`; }).join('') +
       `<tr class="total"><td class="c">계</td><td class="c">-</td><td class="n">${fmt(MT.target || 0)}</td><td class="n">${MT.adopt_rate.toFixed(1)}%</td><td class="n mk">${fmt(MT.not_adopted)}</td>
         <td class="n">${fmt(tot('cnt'))}</td><td class="n">${won(tot('contrib'))}</td></tr></tbody>`;
-    $('bandDesc').textContent = `전체 시장: ${O.market.source}, 도입대상 = 근속 1년 이상 근로자가 있는 사업장 · 우리 리스트: 국민연금 가입 법인(비대상 제외) · *고지금액 역산 추정`;
+    $('bandDesc').textContent = '출처 : 2025 퇴직연금 통계, 국민연금 가입 사업장 · *추정';
     $('bandTable').querySelectorAll('tr.click').forEach(tr => tr.onclick = () => openBand(tr.dataset.band));
   }
 
