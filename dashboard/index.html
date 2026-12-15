@@ -98,6 +98,9 @@
   .step .what{font-size:12px;font-weight:500;line-height:1.35}
   .step .det{font-size:11px;color:var(--text-muted);line-height:1.35;margin-top:2px}
   .step .det b{color:var(--text-primary);font-variant-numeric:tabular-nums}
+  .step .st{display:inline-block;font-size:10px;font-weight:500;border-radius:4px;padding:0 5px;margin-left:2px;vertical-align:1px}
+  .step .st.done{background:var(--accent);color:#fff}.step .st.check{background:#fff4e0;color:#b45309}.step .st.plan{background:#eef0f3;color:var(--text-secondary)}
+  #procNote a{color:var(--accent)}
   .step .tag{display:inline-block;font-size:10.5px;color:var(--accent);background:var(--accent-soft);border-radius:4px;padding:0 5px;margin-left:3px;vertical-align:1px}
   /* 시도 지도 */
   .map-card{gap:6px}
@@ -304,7 +307,7 @@
         <div><h1>홈</h1></div>
       </div>
       <div class="card proc">
-        <div class="proc-h"><h2>퇴직연금 의무화 추진 단계</h2><span class="desc">근퇴법 개정안 통과 시 · 정부 「퇴직연금 기능강화 방안」(26.10.29) 기준</span></div>
+        <div class="proc-h"><h2>퇴직연금 의무화 추진 단계</h2><span class="desc" id="procNote"></span></div>
         <div class="steps" id="steps"></div>
       </div>
       <div class="kpis" id="kpis"></div>
@@ -484,19 +487,21 @@
   // ── 홈: 의무화 추진 단계 ─────────────────────
   {
     const c = k => fmt(B[k].cnt);
-    const today = new Date(), ym = today.getFullYear() * 100 + today.getMonth() + 1;
+    // 진행상황은 날짜로 자동 판단하지 않고 직접 확인한 상태로 표기 (확인일 갱신 필요)
+    const CHECKED = '2026.12.15';
     const ST = [
-      [202610, '26.10.29', '정부 방안 발표', '당정협의 「퇴직연금<br>기능강화 방안」'],
-      [202611, '26.11', '근퇴법 개정안 발의', '국회 발의 예정'],
-      [202612, '26.12', '국회 본회의 통과', '통과 목표 · 이후 1년 준비'],
-      [202701, '27년', '준비·조기도입 지원', '적립금 매칭 60억<br>융자비용 보전 62억'],
-      [202801, '28년', '100인 이상 의무화', `법인 <b>${fmt(B['100~299인'].cnt + B['300인 이상'].cnt)}</b>개소`],
-      [202901, '29년', '10~99인 의무화', `법인 <b>${fmt(B['10~29인'].cnt + B['30~99인'].cnt)}</b>개소<span class="tag">핵심</span>`],
-      [203001, '30년', '10인 미만 의무화', `법인 <b>${c('10인 미만')}</b>개소<br>미도입 시 기금 자동가입·과태료`],
+      ['done',  '26.10.29', '정부 방안 발표', '당정협의 「퇴직연금<br>기능강화 방안」'],
+      ['check', '26.11',    '근퇴법 개정안 발의', '정부 계획 · 발의 확인 필요'],
+      ['plan',  '26.12',    '국회 본회의 통과', '정부 목표 · 통과 후 1년 준비'],
+      ['plan',  '27년',     '준비·조기도입 지원', '적립금 매칭 60억<br>융자비용 보전 62억'],
+      ['plan',  '28년',     '100인 이상 의무화', `법인 <b>${fmt(B['100~299인'].cnt + B['300인 이상'].cnt)}</b>개소`],
+      ['plan',  '29년',     '10~99인 의무화', `법인 <b>${fmt(B['10~29인'].cnt + B['30~99인'].cnt)}</b>개소<span class="tag">핵심</span>`],
+      ['plan',  '30년',     '10인 미만 의무화', `법인 <b>${c('10인 미만')}</b>개소<br>미도입 시 기금 자동가입·과태료`],
     ];
-    const nowIdx = ST.reduce((a, st, i) => st[0] <= ym ? i : a, -1);
-    $('steps').innerHTML = ST.map(([m, w, t, d], i) => `<div class="step ${i < nowIdx ? 'done' : i === nowIdx ? 'now' : ''} ${i >= 4 ? 'key' : ''}">
-      <div class="dot"></div><div class="when">${w}${i === nowIdx ? ' · 현재' : ''}</div><div class="what">${t}</div><div class="det">${d}</div></div>`).join('');
+    const LBL = { done: '완료', check: '확인 필요', plan: '예정' };
+    $('steps').innerHTML = ST.map(([st, w, t, d], i) => `<div class="step ${st === 'done' ? 'done' : st === 'check' ? 'now' : ''} ${i >= 4 ? 'key' : ''}">
+      <div class="dot"></div><div class="when">${w} <span class="st ${st}">${LBL[st]}</span></div><div class="what">${t}</div><div class="det">${d}</div></div>`).join('');
+    $('procNote').innerHTML = `진행상황 확인일 ${CHECKED} · <a href="https://likms.assembly.go.kr/bill/main.do" target="_blank" rel="noopener">국회 의안정보시스템</a>에서 「근로자퇴직급여 보장법」 검색`;
   }
 
   // ── 뷰 전환 ────────────────────────────────
