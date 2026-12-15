@@ -335,7 +335,7 @@
     <!-- 규모별 목록 -->
     <section class="view" id="v-list">
       <div class="top">
-        <div><h1 id="listTitle"></h1><div class="sub" id="listSub"></div></div>
+        <div><h1 id="listTitle"></h1></div>
         <div class="acts"><button id="reset">초기화</button><button class="primary" id="dl">CSV 다운로드</button>
           <div class="tabs"><button class="on" data-tab="table">목록</button><button data-tab="dist">지역·업종 분포</button></div></div>
       </div>
@@ -545,7 +545,6 @@
     setNav('list', band);
     curBand = band;
     $('listTitle').textContent = `법인 목록 · ${band}`;
-    $('listSub').textContent = `${O.mandate_year[band]}년 의무화 · 가입중 법인 ${fmt(O.band_all[band])}개소 · 가입자 많은 순`;
     const ld = $('loading');
     if (!(window.NPS_BAND && window.NPS_BAND[band])) {
       ld.textContent = `${band} 데이터 불러오는 중… (${fmt(O.band_all[band])}건)`; ld.classList.remove('hide');
