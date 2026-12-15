@@ -1,0 +1,5 @@
+.env
+data/raw/
+data/processed/
+data/api_cache/
+__pycache__/

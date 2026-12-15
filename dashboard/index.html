@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>퇴직연금 법인 레이더</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --surface-0:#f4f6f8; --surface-1:#ffffff; --line:#e3e6ea; --line-strong:#9aa1a9;
+    --text-primary:#191919; --text-secondary:#5f656c; --text-muted:#8a8f95;
+    --accent:#1757ac; --accent-soft:#e8f0fb; --head-bg:#f1f2f4;
+    --side-bg:#16213a; --side-text:#c9d2e3; --side-muted:#7f8ba3; --side-hover:#22304f; --side-active:#2c4475;
+    /* 규모 구간 = 순서형 → 단일 파랑 램프 */
+    --band-10:#84b9f3; --band-30:#257de0; --band-100:#0f4a96;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;overflow:hidden}
+  body{background:var(--surface-0);color:var(--text-primary);font-family:"Noto Sans KR","Malgun Gothic",sans-serif;font-size:13px;line-height:1.45}
+  .app{display:grid;grid-template-columns:250px 1fr;height:100vh}
+
+  /* ── 사이드바 ── */
+  aside{background:var(--side-bg);color:var(--side-text);display:flex;flex-direction:column;min-height:0}
+  .brand{padding:16px 16px 14px;border-bottom:1px solid #26324d;display:flex;align-items:center;gap:10px}
+  .brand .logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#2f6fd0,#84b9f3);color:#fff;font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center;flex:none}
+  .brand b{display:block;color:#fff;font-size:15.5px;line-height:1.3;letter-spacing:-.01em}
+  .brand div span{font-size:11.5px;color:var(--side-muted)}
+  .side-scroll{flex:1;min-height:0;overflow:auto;padding:10px 10px 8px}
+  .side-scroll::-webkit-scrollbar{width:6px}.side-scroll::-webkit-scrollbar-thumb{background:#2f3d5e;border-radius:3px}
+  .nav-h{font-size:11px;color:var(--side-muted);margin:10px 8px 4px;letter-spacing:.02em}
+  .nav{display:flex;align-items:center;justify-content:space-between;width:100%;padding:6px 10px;border:0;border-radius:7px;
+       background:none;color:var(--side-text);font:inherit;font-size:13px;cursor:pointer;text-align:left}
+  .nav:hover{background:var(--side-hover)}
+  .nav.on{background:var(--side-active);color:#fff;font-weight:500}
+  .grp{display:flex;align-items:center;justify-content:space-between;width:100%;padding:6px 10px;margin-top:2px;border:0;border-radius:7px;
+       background:none;color:var(--side-text);font:inherit;font-size:13px;cursor:pointer;text-align:left}
+  .grp:hover{background:var(--side-hover)}
+  .grp.has{color:#fff;font-weight:500}
+  .grp .arw{font-size:15px;line-height:1;color:var(--side-muted);transition:transform .15s}
+  .grp.open .arw{transform:rotate(90deg)}
+  .sub-nav{display:none;padding-left:10px;margin:2px 0 4px}
+  .sub-nav.open{display:block}
+  .sub-nav .nav{font-size:12.5px}
+  .nav .cnt{font-size:11.5px;color:var(--side-muted);font-variant-numeric:tabular-nums}
+  .nav.on .cnt{color:#b8c8e8}
+  .nav .yr{font-size:10.5px;color:var(--side-muted);margin-left:6px}
+  .fbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--surface-1);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .fbar select,.fbar input[type=text],.fbar input[type=number]{font:inherit;font-size:12.5px;height:32px;padding:0 10px;border:1px solid var(--line);border-radius:6px;
+       background-color:#fff;color:var(--text-primary);outline:none;text-align:center;text-align-last:center}
+  .fbar select{-webkit-appearance:none;appearance:none;padding-right:24px;cursor:pointer;
+       background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238a8f95' stroke-width='1.5'/%3E%3C/svg%3E");
+       background-repeat:no-repeat;background-position:right 9px center}
+  .fbar input::placeholder{color:var(--text-muted)}
+  .fbar input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .fbar input[type=number]{-moz-appearance:textfield}
+  .fbar select:focus,.fbar input:focus{border-color:var(--accent)}
+  .fbar select{width:118px}
+  .fbar input[type=text]{flex:1;min-width:120px;max-width:200px}
+  .fbar input.num{width:92px}.fbar input.num.w{width:150px}
+  .fbar .chk{display:flex;align-items:center;gap:5px;font-size:12.5px;color:var(--text-secondary);white-space:nowrap;cursor:pointer}
+  .acts{display:flex;align-items:center;gap:6px}
+  .acts>button{font:inherit;font-size:12.5px;height:34px;padding:0 14px;border:1px solid var(--line);border-radius:7px;background:#fff;cursor:pointer}
+  .acts>button.primary{background:var(--accent);border-color:var(--accent);color:#fff;margin-right:6px}
+  .side-foot{padding:10px 18px 14px;border-top:1px solid #26324d;font-size:11px;color:var(--side-muted)}
+  .side-foot a{color:#9fb7e3;cursor:pointer;text-decoration:underline}
+
+  /* ── 메인 ── */
+  main{display:flex;flex-direction:column;min-width:0;min-height:0;padding:16px 20px;gap:12px}
+  .view{display:none;flex:1;min-height:0;flex-direction:column;gap:12px}
+  .view.on{display:flex}
+  .top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+  .top h1{margin:0;font-size:18px}
+  .top .sub{color:var(--text-secondary);font-size:12px}
+  .card{background:var(--surface-1);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-height:0;display:flex;flex-direction:column}
+  .card h2{margin:0;font-size:14px}
+  .card .desc{margin:2px 0 10px;color:var(--text-secondary);font-size:11.5px}
+  .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+  .kpi{background:var(--surface-1);border:1px solid var(--line);border-radius:10px;padding:11px 14px}
+  .kpi .lbl{color:var(--text-secondary);font-size:12px}
+  .kpi .val{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}
+  .kpi .note{color:var(--text-muted);font-size:11px}
+  .ov-grid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:12px}
+  .ov-grid .card{min-width:0}
+  .proc{padding:12px 16px 14px;flex:none}
+  .proc-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .proc-h .desc{margin:0}
+  .steps{display:grid;grid-template-columns:repeat(7,1fr);margin-top:12px;position:relative}
+  .step{position:relative;text-align:center;padding:0 4px}
+  .step:before{content:"";position:absolute;top:8px;left:-50%;width:100%;height:2px;background:var(--line)}
+  .step:first-child:before{display:none}
+  .step.done:before,.step.now:before{background:var(--accent)}
+  .step .dot{position:relative;z-index:1;width:18px;height:18px;margin:0 auto 6px;border-radius:50%;background:#fff;border:2px solid var(--line-strong)}
+  .step.done .dot{background:var(--accent);border-color:var(--accent)}
+  .step.now .dot{background:#fff;border:5px solid var(--accent)}
+  .step.key .dot{border-color:var(--accent)}
+  .step .when{font-size:11.5px;font-weight:700;color:var(--accent)}
+  .step .what{font-size:12px;font-weight:500;line-height:1.35}
+  .step .det{font-size:11px;color:var(--text-muted);line-height:1.35;margin-top:2px}
+  .step .det b{color:var(--text-primary);font-variant-numeric:tabular-nums}
+  .step .tag{display:inline-block;font-size:10.5px;color:var(--accent);background:var(--accent-soft);border-radius:4px;padding:0 5px;margin-left:3px;vertical-align:1px}
+  /* 시도 지도 */
+  .map-card{gap:6px}
+  .seg{display:flex;background:#e7eaee;border-radius:7px;padding:2px;gap:2px}
+  .seg button{border:0;background:none;font:inherit;font-size:11.5px;padding:3px 8px;border-radius:5px;cursor:pointer;color:var(--text-secondary);white-space:nowrap}
+  .seg button.on{background:#fff;color:var(--accent);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  .map-wrap{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(170px,1fr);gap:14px;align-items:stretch}
+  #kmap{width:100%;height:100%;min-height:0}
+  #kmap path{stroke:#fff;stroke-width:.8;cursor:pointer;transition:opacity .15s}
+  #kmap g.r:hover path,#kmap g.r.hl path{stroke:#191919;stroke-width:1.4}
+  #kmap.dim g.r:not(.hl) path{opacity:.35}
+  #kmap text{font-size:11px;text-anchor:middle;pointer-events:none;font-weight:500;paint-order:stroke;stroke-width:0}
+  #kmap text.v{font-size:10.5px;font-weight:700}
+  #kmap text.s{font-size:9px}
+  .rank{display:flex;flex-direction:column;justify-content:space-between;min-height:0;font-size:12px}
+  .rk{display:grid;grid-template-columns:18px 52px 1fr 52px;align-items:center;gap:6px;flex:1;max-height:26px;cursor:pointer;border-radius:4px;padding:0 4px}
+  .rk:hover,.rk.hl{background:var(--accent-soft)}
+  .rk .no{color:var(--text-muted);font-size:11px;text-align:right}
+  .rk .bar{height:8px;border-radius:0 4px 4px 0;background:var(--band-30)}
+  .rk .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--text-secondary)}
+  .mlegend{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden}
+  .mlegend .sw{display:flex}.mlegend .sw i{width:26px;height:9px}
+  /* 세로 누적 막대 (시도) */
+  .cols{flex:1;min-height:0;display:flex;align-items:stretch;gap:3px;margin-top:10px;padding-top:4px}
+  .col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;cursor:pointer}
+  .col .plot{flex:1;width:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;border-bottom:1px solid var(--line-strong)}
+  .col .val{font-size:10.5px;color:var(--text-secondary);font-variant-numeric:tabular-nums;margin-bottom:3px;white-space:nowrap}
+  .col .stack{width:72%;max-width:34px;display:flex;flex-direction:column-reverse;gap:2px}
+  .col .stack span{display:block;width:100%}
+  .col .stack span:last-child{border-radius:4px 4px 0 0}
+  .col .lab{font-size:11.5px;margin-top:5px;white-space:nowrap;height:28px;line-height:1.2;text-align:center}
+  .col:hover .lab{color:var(--accent);font-weight:700}
+
+  /* 표: 헤더 연회색·가운데, 헤더-본문 이중선, 상하 굵은선, 좌우선 없음 */
+  table.t{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  table.t thead th{background:var(--head-bg);text-align:center;font-weight:500;padding:7px 6px;white-space:nowrap;overflow:hidden;text-overflow:clip;
+                   border-top:2px solid var(--text-primary);border-bottom:3px double var(--line-strong)}
+  table.t td{padding:0 8px;height:33px;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  table.t tbody tr:last-child td{border-bottom:2px solid var(--text-primary)}
+  table.t td.n{text-align:right}
+  table.t td.c{text-align:center}
+  table.t tr.total td{font-weight:700;background:#fafbfc}
+  #bandTable tbody tr.click{cursor:pointer}
+  #bandTable tbody tr.click:hover td{background:var(--accent-soft)}
+  #bandTable td{height:auto}
+
+  /* 막대 */
+  .legend{display:flex;gap:10px;font-size:11.5px;color:var(--text-secondary);white-space:nowrap}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+  .bars{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-between}
+  .bar-row{flex:1;max-height:30px;display:grid;grid-template-columns:118px 1fr 62px;align-items:center;gap:8px;font-size:12px}
+  .bar-row .name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar-row .track{display:flex;height:13px;gap:2px}
+  .bar-row .seg{height:100%}
+  .bar-row .seg:last-child{border-radius:0 4px 4px 0}
+  .bar-row .v{text-align:right;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+  .bar-row.click{cursor:pointer}
+  .bar-row.click:hover .name{color:var(--accent);font-weight:500}
+
+  /* 목록 */
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{background:var(--surface-1);border:1px solid var(--line);border-radius:8px;padding:6px 11px;font-size:12px;color:var(--text-secondary)}
+  .chip b{color:var(--text-primary);font-size:14px;margin-left:4px;font-variant-numeric:tabular-nums}
+  .tabs{display:flex;gap:4px;background:#e7eaee;border-radius:8px;padding:3px}
+  .tabs button{border:0;background:none;font:inherit;font-size:12.5px;padding:5px 14px;border-radius:6px;cursor:pointer;color:var(--text-secondary)}
+  .tabs button.on{background:#fff;color:var(--text-primary);font-weight:500;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  .list-card{flex:1;padding:10px 14px 8px}
+  .tbl-wrap{flex:1;min-height:0;overflow:hidden;position:relative}
+  #list{table-layout:fixed}
+  #list th.sort{cursor:pointer}
+  #list th.sort:after{content:" ↕";color:var(--text-muted);font-size:10px}
+  #list th.asc:after{content:" ↑";color:var(--accent)}
+  #list th.desc:after{content:" ↓";color:var(--accent)}
+  #list td.addr{color:var(--text-secondary)}
+  .pager{display:flex;gap:6px;align-items:center;justify-content:space-between;padding-top:8px;height:38px;flex:none;font-size:12px;color:var(--text-secondary)}
+  .pager .pg{display:flex;gap:4px;align-items:center}
+  .pager button{font:inherit;font-size:12px;padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer}
+  .pager button:disabled{opacity:.4;cursor:default}
+  .pager input{width:56px;font:inherit;font-size:12px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;text-align:center}
+  .pos{color:#0a7d2c}.neg{color:#c62828}
+  .dist-grid{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .loading{position:absolute;inset:0;background:rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;
+           font-size:13px;color:var(--text-secondary);z-index:2}
+  .loading.hide{display:none}
+  /* ── 퇴직연금 제도 화면: 카드·표가 화면 높이를 채우도록 ── */
+  .edu{--fs:clamp(12.5px,calc(.9vw + 1px),17px)}
+  .edu-body{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;font-size:var(--fs)}
+  .edu-body>*{flex:1 1 0;min-height:0}
+  .edu-src{font-size:11px;color:var(--text-muted);text-align:right;margin-top:-6px}
+  .eg{display:grid;gap:12px;min-height:0;align-items:stretch}
+  .eg.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .eg.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .eg.g-cmp{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
+  .eg.g-tax{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+  .eg.g-calc{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,.9fr)}
+  .eg.g-wd{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)}
+  .edu .card{padding:14px 16px;min-height:0;overflow:hidden}
+  .stack{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0}
+  .stack>.card{flex:1 1 0}
+  .edu h2{font-size:calc(var(--fs) + 2px)}
+  .edu h2 small{font-weight:400;color:var(--text-muted);font-size:var(--fs);margin-left:4px}
+  .edu .desc{margin:3px 0 8px;font-size:calc(var(--fs) - 1px)}
+  .grow{flex:1;min-height:0;display:flex;flex-direction:column}
+  .tw{flex:1;min-height:0;margin-top:8px}
+  .tw>table{height:100%}
+  .bl{flex:1;margin:8px 0 0;padding-left:18px;line-height:1.55;display:flex;flex-direction:column;justify-content:space-evenly;gap:6px;max-height:420px}
+  .bl li::marker{color:var(--accent)}
+  .ol{flex:1;margin:8px 0 0;padding-left:20px;line-height:1.5;display:flex;flex-direction:column;justify-content:space-evenly}
+  .ol b{display:block}
+  .note{margin:8px 0 0;font-size:calc(var(--fs) - 1.5px);color:var(--text-muted);line-height:1.55}
+  .fx{background:var(--accent-soft);color:var(--accent);font-weight:700;border-radius:8px;padding:10px 14px;margin:8px 0 2px;font-size:calc(var(--fs) + 1px)}
+  .fx.sm{font-size:calc(var(--fs) - 1px);font-weight:500;line-height:1.7}
+  .big{font-size:calc(var(--fs) + 14px);font-weight:700;color:var(--accent);margin-top:6px}
+  table.et th{font-size:var(--fs)}
+  table.et td{height:auto;padding:6px 10px;white-space:normal;line-height:1.45;font-size:var(--fs)}
+  table.et td.h{background:#fafbfc;font-weight:500;white-space:nowrap}
+  table.et td.lastspan{border-bottom:2px solid var(--text-primary)}
+  table.et.sm td,table.et.sm th{font-size:calc(var(--fs) - 1px);padding:4px 10px}
+  .yes{color:#0a7d2c;font-weight:700}.no{color:#c62828;font-weight:700}
+  .mini-cols{flex:1;min-height:80px;display:flex;align-items:flex-end;gap:12px;margin:6px 0 22px;border-bottom:1px solid var(--line-strong)}
+  .mc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative}
+  .mc .mb{width:56%;background:var(--band-30);border-radius:4px 4px 0 0;min-height:2px;max-height:calc(100% - 18px)}
+  .mc .mv{font-size:calc(var(--fs) - 1px);color:var(--text-secondary);margin-bottom:3px}
+  .mc .ml{position:absolute;bottom:-20px;font-size:calc(var(--fs) - 1px);color:var(--text-secondary)}
+  .mini-cols+.bl{flex:none;gap:2px}
+  .tiers{flex:1;display:flex;flex-direction:column;gap:5px;margin:6px 0 8px}
+  .tier{flex:1;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;border-radius:8px;padding:6px 12px;color:#fff}
+  .tier b{white-space:nowrap}.tier em{font-style:normal;font-size:calc(var(--fs) - 1.5px);opacity:.85;white-space:nowrap}
+  .tier.t3{background:var(--band-10);color:#0e2a52;margin:0 28px}.tier.t2{background:var(--band-30);margin:0 14px}.tier.t1{background:var(--band-100)}
+  .pyr{flex:1;min-height:0;width:100%;margin:4px 0 8px}
+  .pyr .pl{font-size:15px;font-weight:700;fill:#fff;text-anchor:middle}.pyr .pl.dk{fill:#0e2a52;font-size:13px}
+  .pyr .ld{stroke:var(--line-strong);stroke-width:1;stroke-dasharray:3 3}
+  .pyr .pl{dominant-baseline:auto}
+  .pyr .pt{font-size:14px;font-weight:700;fill:var(--text-primary)}
+  .pyr .pg{font-size:11px;font-weight:500;fill:var(--accent)}
+  .pyr .ps{font-size:11px;fill:var(--text-secondary)}
+  .ratio{display:flex;gap:2px;font-size:calc(var(--fs) - 1px);border-radius:6px;overflow:hidden}
+  .ratio div{padding:7px 10px;background:var(--head-bg)}.ratio div:first-child{background:var(--band-100);color:#fff}
+  .sys{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto 1fr;gap:6px;margin-top:6px}
+  .sbox{border:1px solid var(--line);border-radius:8px;padding:8px 12px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+  .sbox b{font-size:calc(var(--fs) + 6px);color:var(--accent)}.sbox em{font-style:normal;font-size:calc(var(--fs) - 1.5px);color:var(--text-muted)}
+  .sbox.irp{grid-column:1/3;background:var(--accent-soft);border-color:transparent}
+  .sarw{grid-column:1/3;text-align:center;font-size:calc(var(--fs) - 1px);color:var(--text-secondary)}
+  .late{flex:1;max-height:150px;display:flex;gap:2px;margin-top:8px}
+  .lseg{flex:1;padding:10px 12px;color:#fff;display:flex;flex-direction:column;justify-content:center;gap:4px}
+  .lseg b{font-size:calc(var(--fs) + 8px)}.lseg.l1{background:var(--band-30);border-radius:8px 0 0 8px}.lseg.l2{background:#c62828;border-radius:0 8px 8px 0}
+  .flow{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:8px}
+  .flow.v{grid-template-columns:1fr;grid-auto-rows:1fr;gap:8px}
+  .fs{position:relative;max-height:110px;background:#fafbfc;border:1px solid var(--line);border-radius:8px;padding:8px 12px 8px 46px;display:flex;flex-direction:column;justify-content:center}
+  .fs i{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-style:normal;font-size:12px;display:flex;align-items:center;justify-content:center}
+  .fs span{color:var(--text-secondary);font-size:calc(var(--fs) - 1px)}
+  .flow:not(.v) .fs:not(:last-child):after{content:"›";position:absolute;right:-10px;top:50%;transform:translateY(-50%);color:var(--line-strong);font-size:18px}
+  .two,.prin{flex:1;display:grid;grid-auto-rows:1fr;gap:6px;margin-top:6px}
+  .prot{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:8px}
+  .two>div,.prot>div,.prin>div{background:#fafbfc;border:1px solid var(--line);border-radius:8px;padding:8px 12px;color:var(--text-secondary);
+       display:flex;flex-direction:column;justify-content:center;font-size:calc(var(--fs) - .5px)}
+  .two b,.prot b,.prin b{display:block;color:var(--text-primary);font-size:calc(var(--fs) + 1px);margin-bottom:2px}
+  .cin{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 4px}
+  .cin label{font-size:calc(var(--fs) - 1px);color:var(--text-secondary);display:flex;flex-direction:column;gap:3px}
+  .cin input{font:inherit;font-size:calc(var(--fs) + 3px);font-weight:700;padding:7px 10px;border:1px solid var(--line);border-radius:7px;text-align:right}
+  .cin input:focus{outline:none;border-color:var(--accent)}
+  table.calc tbody tr:first-child td{border-top:2px solid var(--text-primary)}
+  table.calc tr.hl td{font-weight:700;background:var(--accent-soft)}
+  table.calc tr.pe td{font-weight:700;color:#0a7d2c}
+  #tip{position:fixed;pointer-events:none;background:#191919;color:#fff;font-size:12px;padding:6px 9px;border-radius:6px;display:none;z-index:20;white-space:nowrap}
+  .modal{position:fixed;inset:0;background:rgba(10,16,30,.45);display:none;align-items:center;justify-content:center;z-index:30}
+  .modal.on{display:flex}
+  .modal .box{background:#fff;border-radius:12px;padding:20px 24px;max-width:760px;font-size:12.5px;line-height:1.8;color:var(--text-secondary)}
+  .modal .box h3{margin:0 0 8px;color:var(--text-primary);font-size:15px}
+  .modal .box button{margin-top:12px;font:inherit;padding:6px 16px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand"><span class="logo">R</span><div><b>퇴직연금 법인 레이더</b><span>사외적립 의무화 대응</span></div></div>
+    <div class="side-scroll">
+      <button class="nav on" data-view="overview"><span>홈</span></button>
+      <button class="grp" id="grpCorp"><span>법인</span><span class="arw">›</span></button>
+      <div class="sub-nav" id="bandNav"></div>
+      <button class="grp" id="grpEdu"><span>퇴직연금 제도</span><span class="arw">›</span></button>
+      <div class="sub-nav" id="eduNav"></div>
+
+    </div>
+    <div class="side-foot">국민연금 가입 사업장 내역 · <a id="openNote">산정 기준</a></div>
+  </aside>
+
+  <main>
+    <!-- 홈 -->
+    <section class="view on" id="v-overview">
+      <div class="top">
+        <div><h1>홈</h1></div>
+      </div>
+      <div class="card proc">
+        <div class="proc-h"><h2>퇴직연금 의무화 추진 단계</h2><span class="desc">근퇴법 개정안 통과 시 · 정부 「퇴직연금 기능강화 방안」(26.10.29) 기준</span></div>
+        <div class="steps" id="steps"></div>
+      </div>
+      <div class="kpis" id="kpis"></div>
+      <div class="ov-grid">
+        <div class="card">
+          <h2>규모별 타깃 시장</h2>
+          <p class="desc">평균소득·연 적립금은 국민연금 고지금액 역산 추정치</p>
+          <div style="flex:1;min-height:0"><table class="t" id="bandTable" style="height:100%"></table></div>
+        </div>
+        <div class="card map-card">
+          <div class="proc-h"><h2>시도별 법인 분포</h2><div class="seg" id="mapSeg"></div></div>
+          <div class="map-wrap">
+            <svg id="kmap" preserveAspectRatio="xMidYMid meet"></svg>
+            <div class="rank" id="mapRank"></div>
+          </div>
+          <div class="mlegend" id="mapLegend"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 퇴직연금 제도 -->
+    <section class="view edu" id="v-edu">
+      <div class="top"><div><h1 id="eduTitle"></h1><div class="sub" id="eduSub"></div></div></div>
+      <div class="edu-body" id="eduBody"></div>
+      <div class="edu-src" id="eduSrc"></div>
+    </section>
+
+    <!-- 규모별 목록 -->
+    <section class="view" id="v-list">
+      <div class="top">
+        <div><h1 id="listTitle"></h1><div class="sub" id="listSub"></div></div>
+        <div class="acts"><button id="reset">초기화</button><button class="primary" id="dl">CSV 다운로드</button>
+          <div class="tabs"><button class="on" data-tab="table">목록</button><button data-tab="dist">지역·업종 분포</button></div></div>
+      </div>
+      <div class="fbar" id="filters">
+        <select id="fSido"><option value="">시도 전체</option></select>
+        <select id="fSgg"><option value="">시군구 전체</option></select>
+        <input type="text" id="fName" placeholder="사업장명 검색">
+        <input type="text" id="fInd" placeholder="업종명 검색">
+        <input type="number" id="fMin" min="0" placeholder="최소 인원" class="num">
+        <input type="number" id="fInc" min="0" placeholder="평균소득 ≥ (만원)" class="num w">
+        <label class="chk" title="사업장명으로 추정한 공공기관(시청·군청·교육청 등)·학교·어린이집·종교시설, 건설현장 단위(일용·상용 현장) 사업장 제외"><input type="checkbox" id="fExcl" checked>비대상 제외</label>
+        <label class="chk" title="당월 신규취득자 수 > 상실자 수"><input type="checkbox" id="fGrow">인원 순증만</label>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="card list-card" id="tabTable">
+        <div class="tbl-wrap" id="tblWrap">
+          <div class="loading hide" id="loading"></div>
+          <table class="t" id="list"></table>
+        </div>
+        <div class="pager" id="pager"></div>
+      </div>
+      <div class="dist-grid" id="tabDist" style="display:none">
+        <div class="card"><h2 id="sggTitle">시군구 Top 15</h2><p class="desc">필터 결과 기준 · 막대 클릭 시 필터 적용</p><div class="bars" id="sggBars"></div></div>
+        <div class="card"><h2>업종 Top 15</h2><p class="desc">필터 결과 기준 · 막대 클릭 시 필터 적용</p><div class="bars" id="indBars"></div></div>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="tip"></div>
+<div class="modal" id="note"><div class="box"><h3>산정 기준·유의사항</h3><div id="noteBody"></div><button id="closeNote">닫기</button></div></div>
+
+<script src="data.js"></script>
+<script src="edu.js"></script>
+<script src="korea_map.js"></script>
+<script>
+(() => {
+  const O = window.NPS_OVERVIEW;
+  if (!O) { document.body.innerHTML = '<p style="padding:40px">data.js 없음 → python src/02_build_dashboard_data.py 실행</p>'; return; }
+  const $ = id => document.getElementById(id);
+  const fmt = n => Math.round(n).toLocaleString('ko-KR');
+  const won = v => { const a = Math.abs(v);
+    if (a >= 1e12) return (v / 1e12).toFixed(1) + '조원';
+    if (a >= 1e8) return fmt(v / 1e8) + '억원';
+    if (a >= 1e4) return fmt(v / 1e4) + '만원';
+    return fmt(v) + '원'; };
+  const tip = $('tip');
+  const showTip = (e, h) => { tip.innerHTML = h; tip.style.display = 'block';
+    tip.style.left = Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8) + 'px'; tip.style.top = (e.clientY + 14) + 'px'; };
+  const hideTip = () => tip.style.display = 'none';
+  const SHORT = {'서울특별시':'서울','부산광역시':'부산','대구광역시':'대구','인천광역시':'인천','대전광역시':'대전','울산광역시':'울산',
+    '세종특별자치시':'세종','경기도':'경기','강원특별자치도':'강원','충청북도':'충북','충청남도':'충남','전북특별자치도':'전북',
+    '전남광주통합특별시':'전남광주','경상북도':'경북','경상남도':'경남','제주특별자치도':'제주'};
+  const short = s => SHORT[s] || s;
+  const B = O.band_stat, LABELS = O.size_labels;
+  const BANDS3 = [['10~29인', 'var(--band-10)'], ['30~99인', 'var(--band-30)'], ['100~299인', 'var(--band-100)']];
+
+
+  // ── 사이드바 규모 메뉴 ──────────────────────
+  $('bandNav').innerHTML = LABELS.map(k => `<button class="nav" data-view="list" data-band="${k}">
+      <span>${k}<span class="yr">${String(O.mandate_year[k]).slice(2)}년</span></span><span class="cnt">${fmt(O.band_all[k])}</span></button>`).join('');
+
+  // ── 개요: KPI ──────────────────────────────
+  const sumB = (ks, f) => ks.reduce((s, k) => s + B[k][f], 0);
+  const core = ['30~99인', '100~299인'];
+  $('kpis').innerHTML = [
+    ['가입 법인', fmt(O.active_corp), `개소 · 영업대상 추정 ${fmt(O.corp_clean)}`],
+    ['핵심 타깃 (30~299인)', fmt(sumB(core, 'cnt')), '개소 · 28~29년 의무화'],
+    ['확산 타깃 (10~29인)', fmt(B['10~29인'].cnt), '개소 · 29년 의무화'],
+    ['핵심 타깃 가입자', fmt(sumB(core, 'members')), '명 · 국민연금 가입자 수'],
+    ['핵심 타깃 연 적립금', won(sumB(core, 'contrib')), '추정 · 월평균임금 × 인원'],
+  ].map(([l, v, n]) => `<div class="kpi"><div class="lbl">${l}</div><div class="val">${v}</div><div class="note">${n}</div></div>`).join('');
+
+  // ── 개요: 규모별 표 ─────────────────────────
+  {
+    const tot = f => LABELS.reduce((s, k) => s + B[k][f], 0);
+    $('bandTable').innerHTML = `<thead><tr><th>규모</th><th>의무화</th><th>법인 수</th><th>가입자 수</th><th>평균 인원</th><th>평균소득 중위</th><th>연 적립금(추정)</th></tr></thead><tbody>` +
+      LABELS.map(k => { const b = B[k]; return `<tr class="click" data-band="${k}"><td class="c">${k}</td><td class="c">${O.mandate_year[k]}년</td>
+        <td class="n">${fmt(b.cnt)}</td><td class="n">${fmt(b.members)}</td><td class="n">${fmt(b.members / b.cnt)}명</td>
+        <td class="n">${fmt(b.inc_med / 1e4)}만원</td><td class="n">${won(b.contrib)}</td></tr>`; }).join('') +
+      `<tr class="total"><td class="c">계</td><td class="c">-</td><td class="n">${fmt(tot('cnt'))}</td><td class="n">${fmt(tot('members'))}</td>
+        <td class="n">${fmt(tot('members') / tot('cnt'))}명</td><td class="n">-</td><td class="n">${won(tot('contrib'))}</td></tr></tbody>`;
+    $('bandTable').querySelectorAll('tr.click').forEach(tr => tr.onclick = () => openBand(tr.dataset.band));
+  }
+
+  // ── 개요: 시도별 누적막대 ────────────────────
+  // ── 홈: 시도 지도 (규모 선택 → 단계구분도) ─────
+  {
+    const M = window.KOREA_MAP, SEG = [['10~299인', '10~299인 합계'], ['10인 미만', '~9인'], ['10~29인', '10~29'],
+      ['30~99인', '30~99'], ['100~299인', '100~299'], ['300인 이상', '300+']];
+    const RAMP = ['#cce3fd', '#9dc8f7', '#6aabf1', '#338ced', '#2370cd', '#1757ac', '#0e3d7e'];
+    const val = (sido, key) => { const i = O.sido_size.sido.indexOf(sido); if (i < 0) return 0;
+      const row = O.sido_size.rows[i];
+      return key === '10~299인' ? ['10~29인', '30~99인', '100~299인'].reduce((s, k) => s + row[LABELS.indexOf(k)], 0) : row[LABELS.indexOf(key)]; };
+    let key = '10~299인';
+    $('mapSeg').innerHTML = SEG.map(([k, l]) => `<button data-k="${k}" class="${k === key ? 'on' : ''}">${l}</button>`).join('');
+    const svg = $('kmap'); svg.setAttribute('viewBox', `0 0 ${M.w} ${M.h}`);
+    svg.innerHTML = M.regions.map((r, i) => `<g class="r" data-s="${r.name}"><path d="${r.d}"></path></g>`).join('') +
+      M.regions.map(r => r.small ? `<text class="s" x="${r.lx}" y="${r.ly + 3}" data-l="${r.name}">${short(r.name)}</text>`
+        : `<text x="${r.lx}" y="${r.ly - 3}" data-l="${r.name}">${short(r.name)}</text><text class="v" x="${r.lx}" y="${r.ly + 10}" data-v="${r.name}"></text>`).join('');
+    const go = s => { hideTip(); pendingSido = s; openBand(key === '10~299인' ? '30~99인' : key); };
+    const hl = s => { svg.classList.toggle('dim', !!s); svg.querySelectorAll('g.r').forEach(g => g.classList.toggle('hl', g.dataset.s === s));
+      $('mapRank').querySelectorAll('.rk').forEach(r => r.classList.toggle('hl', r.dataset.s === s)); };
+    function draw() {
+      const vals = M.regions.map(r => val(r.name, key)), sorted = [...vals].sort((a, b) => a - b);
+      const q = RAMP.map((_, i) => sorted[Math.floor(i / RAMP.length * sorted.length)]);   // 분위수 구간
+      const cls = v => { let c = 0; q.forEach((t, i) => { if (v >= t) c = i; }); return c; };
+      M.regions.forEach((r, i) => {
+        const c = cls(vals[i]), g = svg.querySelector(`g[data-s="${r.name}"]`);
+        g.querySelector('path').setAttribute('fill', RAMP[c]);
+        const dark = c >= 3, col = dark ? '#fff' : '#0e2a52';
+        svg.querySelector(`[data-l="${r.name}"]`).setAttribute('fill', col);
+        const tv = svg.querySelector(`[data-v="${r.name}"]`);
+        if (tv) { tv.setAttribute('fill', col); tv.textContent = vals[i] >= 10000 ? (vals[i] / 10000).toFixed(1) + '만' : fmt(vals[i]); }
+        g.onmousemove = e => { hl(r.name); showTip(e, `<b>${r.name}</b><br>${SEG.find(x => x[0] === key)[1]} 법인 ${fmt(vals[i])}개소<br>` +
+          ['10인 미만', '10~29인', '30~99인', '100~299인', '300인 이상'].map(k => `${k} ${fmt(val(r.name, k))}`).join(' · ') + '<br>클릭 시 목록 이동'); };
+        g.onmouseleave = () => { hl(null); hideTip(); };
+        g.onclick = () => go(r.name);
+      });
+      const rank = M.regions.map((r, i) => [r.name, vals[i]]).sort((a, b) => b[1] - a[1]), mx = rank[0][1];
+      $('mapRank').innerHTML = rank.map(([n, v], i) => `<div class="rk" data-s="${n}"><span class="no">${i + 1}</span><span>${short(n)}</span>
+        <span class="bar" style="width:${Math.max(v / mx * 100, 1)}%;background:${RAMP[cls(v)]}"></span><span class="v">${fmt(v)}</span></div>`).join('');
+      $('mapRank').querySelectorAll('.rk').forEach(el => { el.onmouseenter = () => hl(el.dataset.s); el.onmouseleave = () => hl(null); el.onclick = () => go(el.dataset.s); });
+      $('mapLegend').innerHTML = `<span>적음</span><span class="sw">${RAMP.map(c => `<i style="background:${c}"></i>`).join('')}</span><span>많음</span>
+        <span style="margin-left:auto">지역·순위 클릭 시 해당 시도 목록</span>`;
+    }
+    $('mapSeg').querySelectorAll('button').forEach(b => b.onclick = () => { key = b.dataset.k;
+      $('mapSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); draw(); });
+    draw();
+  }
+
+  // ── 홈: 의무화 추진 단계 ─────────────────────
+  {
+    const c = k => fmt(B[k].cnt);
+    const today = new Date(), ym = today.getFullYear() * 100 + today.getMonth() + 1;
+    const ST = [
+      [202610, '26.10.29', '정부 방안 발표', '당정협의 「퇴직연금<br>기능강화 방안」'],
+      [202611, '26.11', '근퇴법 개정안 발의', '국회 발의 예정'],
+      [202612, '26.12', '국회 본회의 통과', '통과 목표 · 이후 1년 준비'],
+      [202701, '27년', '준비·조기도입 지원', '적립금 매칭 60억<br>융자비용 보전 62억'],
+      [202801, '28년', '100인 이상 의무화', `법인 <b>${fmt(B['100~299인'].cnt + B['300인 이상'].cnt)}</b>개소`],
+      [202901, '29년', '10~99인 의무화', `법인 <b>${fmt(B['10~29인'].cnt + B['30~99인'].cnt)}</b>개소<span class="tag">핵심</span>`],
+      [203001, '30년', '10인 미만 의무화', `법인 <b>${c('10인 미만')}</b>개소<br>미도입 시 기금 자동가입·과태료`],
+    ];
+    const nowIdx = ST.reduce((a, st, i) => st[0] <= ym ? i : a, -1);
+    $('steps').innerHTML = ST.map(([m, w, t, d], i) => `<div class="step ${i < nowIdx ? 'done' : i === nowIdx ? 'now' : ''} ${i >= 4 ? 'key' : ''}">
+      <div class="dot"></div><div class="when">${w}${i === nowIdx ? ' · 현재' : ''}</div><div class="what">${t}</div><div class="det">${d}</div></div>`).join('');
+  }
+
+  // ── 뷰 전환 ────────────────────────────────
+  const navs = () => document.querySelectorAll('.nav');
+  // 퇴직연금 제도 메뉴
+  const EDU = window.EDU_PAGES || [];
+  $('eduNav').innerHTML = EDU.map(p => `<button class="nav" data-view="edu" data-page="${p.id}"><span>${p.nav}</span></button>`).join('');
+
+  function setNav(view, key) {
+    navs().forEach(n => n.classList.toggle('on', n.dataset.view === view &&
+      (view === 'overview' || (view === 'list' && n.dataset.band === key) || (view === 'edu' && n.dataset.page === key))));
+    ['overview', 'list', 'edu'].forEach(v => $('v-' + v).classList.toggle('on', v === view));
+    $('grpCorp').classList.toggle('has', view === 'list');
+    $('grpEdu').classList.toggle('has', view === 'edu');
+    if (view === 'list') toggleGrp('grpCorp', 'bandNav', true);
+    if (view === 'edu') toggleGrp('grpEdu', 'eduNav', true);
+  }
+  const toggleGrp = (g, sub, open) => { $(g).classList.toggle('open', open); $(sub).classList.toggle('open', open); };
+  $('grpCorp').onclick = () => toggleGrp('grpCorp', 'bandNav', !$('bandNav').classList.contains('open'));
+  $('grpEdu').onclick = () => toggleGrp('grpEdu', 'eduNav', !$('eduNav').classList.contains('open'));
+  function openEdu(id) {
+    const p = EDU.find(x => x.id === id); if (!p) return;
+    setNav('edu', id);
+    $('eduTitle').textContent = p.title; $('eduSub').textContent = p.sub;
+    $('eduBody').innerHTML = p.html; $('eduSrc').textContent = p.src;
+    // 카드 안 표는 남는 높이를 채우도록 감쌈
+    $('eduBody').querySelectorAll('.card > table.et').forEach(t => { const w = document.createElement('div'); w.className = 'tw'; t.before(w); w.appendChild(t); });
+    if (p.init) p.init();
+  }
+  navs().forEach(n => n.onclick = () => n.dataset.view === 'overview' ? setNav('overview')
+    : n.dataset.view === 'edu' ? openEdu(n.dataset.page) : openBand(n.dataset.band));
+
+  // ── 규모별 데이터 지연 로드 ──────────────────
+  let cur = null, curBand = null, pendingSido = null;
+  function loadBand(band) {
+    return new Promise((res, rej) => {
+      window.NPS_BAND = window.NPS_BAND || {};
+      if (window.NPS_BAND[band]) return res(window.NPS_BAND[band]);
+      const s = document.createElement('script');
+      s.src = `data/${O.band_file[band]}.js`;
+      s.onload = () => res(window.NPS_BAND[band]); s.onerror = () => rej(new Error(s.src));
+      document.body.appendChild(s);
+    });
+  }
+  async function openBand(band) {
+    setNav('list', band);
+    curBand = band;
+    $('listTitle').textContent = `법인 목록 · ${band}`;
+    $('listSub').textContent = `${O.mandate_year[band]}년 의무화 · 가입중 법인 ${fmt(O.band_all[band])}개소 · 가입자 많은 순`;
+    const ld = $('loading');
+    if (!(window.NPS_BAND && window.NPS_BAND[band])) {
+      ld.textContent = `${band} 데이터 불러오는 중… (${fmt(O.band_all[band])}건)`; ld.classList.remove('hide');
+      $('list').innerHTML = ''; $('chips').innerHTML = '';
+    }
+    try { cur = await loadBand(band); } catch (e) { ld.textContent = `데이터 파일 없음: ${e.message} → 02 스크립트 실행`; return; }
+    if (curBand !== band) return;
+    ld.classList.add('hide');
+    buildSidoOptions();
+    page = 0; render();
+  }
+
+  // ── 필터 ───────────────────────────────────
+  const F = {}; let dict = {};
+  function buildSidoOptions() {
+    cur.fields.forEach((f, i) => F[f] = i); dict = cur.dict;
+    const keep = pendingSido || $('fSido').value; pendingSido = null;
+    const opts = [...new Set(cur.rows.map(r => r[F.sido]))].map(i => dict.sido[i]).sort();
+    $('fSido').innerHTML = '<option value="">시도 전체</option>' + opts.map(s => `<option${s === keep ? ' selected' : ''}>${s}</option>`).join('');
+    buildSggOptions();
+  }
+  function buildSggOptions() {
+    const s = $('fSido').value, keep = $('fSgg').value;
+    const list = s ? [...new Set(cur.rows.filter(r => dict.sido[r[F.sido]] === s).map(r => dict.sgg[r[F.sgg]]))].sort() : [];
+    $('fSgg').innerHTML = '<option value="">시군구 전체</option>' + list.map(x => `<option${x === keep ? ' selected' : ''}>${x}</option>`).join('');
+  }
+
+  // [헤더, 키, 고정폭(px) 또는 가변비율(r)]
+  const COLS = [
+    ['순위', null, 46], ['사업장명', 'name', 'r30'], ['사업자번호', 'bizno6', 90], ['지역', 'region', 'r22'], ['도로명', 'addr', 'r17'],
+    ['업종', 'ind', 'r31'], ['가입자', 'members', 66], ['평균소득(만원)', 'income_k', 114], ['당월 취득/상실', 'netc', 116], ['적용연도', 'adpt_year', 80],
+  ];
+  function roadOnly(ad, sgg) {
+    const t = ad.split(' '), n = sgg.split(' ').length;
+    return t.slice(1, 1 + n).join(' ') === sgg ? t.slice(1 + n).join(' ') || ad : t.slice(1).join(' ');
+  }
+  function colWidths() {                    // 고정폭 합을 뺀 나머지를 비율대로 배분
+    const W = $('tblWrap').clientWidth, fixed = COLS.reduce((s, c) => s + (typeof c[2] === 'number' ? c[2] : 0), 0);
+    const rs = COLS.reduce((s, c) => s + (typeof c[2] === 'string' ? +c[2].slice(1) : 0), 0), rest = Math.max(W - fixed, 300);
+    return COLS.map(c => typeof c[2] === 'number' ? c[2] : Math.floor(rest * (+c[2].slice(1)) / rs));
+  }
+  let sortKey = 'members', sortDir = -1, page = 0, filtered = [], pageSize = 15, rowH = 33, fixedSize = 0;
+  const val = (r, k) => {
+    if (k === 'region') return dict.sido[r[F.sido]] + ' ' + dict.sgg[r[F.sgg]];
+    if (k === 'sido' || k === 'sgg' || k === 'ind' || k === 'addr') return dict[k][r[F[k]]];
+    if (k === 'netc') return r[F.new] - r[F.lost];
+    return r[F[k]];
+  };
+
+  function applyFilter() {
+    const s = $('fSido').value, g = $('fSgg').value, nm = $('fName').value.trim(), ind = $('fInd').value.trim();
+    const mn = +$('fMin').value || 0, inc = (+$('fInc').value || 0) * 10;
+    const ex = $('fExcl').checked, grow = $('fGrow').checked;
+    filtered = cur.rows.filter(r =>
+      (!ex || r[F.flag] === 0) && (!s || dict.sido[r[F.sido]] === s) && (!g || dict.sgg[r[F.sgg]] === g) &&
+      r[F.members] >= mn && r[F.income_k] >= inc && (!grow || r[F.new] > r[F.lost]) &&
+      (!nm || r[F.name].includes(nm)) && (!ind || dict.ind[r[F.ind]].includes(ind)));
+    if (!(sortKey === 'members' && sortDir === -1)) filtered.sort((a, c) => {   // 원본이 가입자 내림차순
+      const x = val(a, sortKey), y = val(c, sortKey);
+      return (typeof x === 'string' ? x.localeCompare(y, 'ko') : x - y) * sortDir; });
+  }
+
+  function calcPageSize() {             // 헤더 실측 후 남은 높이 ÷ 행 높이(33px)
+    const th = $('list').querySelector('thead');
+    const head = th ? th.offsetHeight : 58;
+    pageSize = Math.max(5, Math.floor(($('tblWrap').clientHeight - head - 2) / rowH));
+  }
+
+  function render() {
+    if (!cur) return;
+    applyFilter();
+    const sum = f => filtered.reduce((s, r) => s + r[F[f]], 0);
+    const n = filtered.length;
+    $('chips').innerHTML = [
+      ['법인', fmt(n) + '개소'], ['가입자', fmt(sum('members')) + '명'],
+      ['평균 인원', n ? fmt(sum('members') / n) + '명' : '-'], ['연 퇴직급여 적립금(추정)', won(sum('contrib_m') * 1e4)],
+    ].map(([l, v]) => `<div class="chip">${l}<b>${v}</b></div>`).join('');
+    if ($('tabTable').style.display !== 'none') renderTable(); else renderDist();
+  }
+
+  function renderTable() {
+    if (!$('list').querySelector('thead')) $('list').innerHTML = '<thead><tr>' + COLS.map(([l]) => `<th>${l}</th>`).join('') + '</tr></thead>';
+    if (fixedSize) pageSize = fixedSize; else calcPageSize();
+    const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
+    page = Math.min(page, pages - 1);
+    $('list').innerHTML = '<colgroup>' + colWidths().map(w => `<col style="width:${w}px">`).join('') + '</colgroup>' +
+      '<thead><tr>' + COLS.map(([l, k]) => `<th class="${k ? 'sort' : ''} ${k === sortKey ? (sortDir > 0 ? 'asc' : 'desc') : ''}" data-k="${k || ''}">${l}</th>`).join('') +
+      '</tr></thead><tbody>' + filtered.slice(page * pageSize, (page + 1) * pageSize).map((r, i) => {
+        const nc = r[F.new] - r[F.lost], reg = `${short(dict.sido[r[F.sido]])} ${dict.sgg[r[F.sgg]]}`, ind = dict.ind[r[F.ind]], ad = dict.addr[r[F.addr]];
+        return `<tr><td class="c">${fmt(page * pageSize + i + 1)}</td><td title="${r[F.name]}">${r[F.name]}</td><td class="c">${r[F.bizno6]}</td>
+          <td title="${reg}">${reg}</td><td class="addr" title="${ad}">${roadOnly(ad, dict.sgg[r[F.sgg]])}</td><td title="${ind}">${ind}</td><td class="n">${fmt(r[F.members])}</td>
+          <td class="n">${fmt(r[F.income_k] / 10)}</td>
+          <td class="c"><span class="${r[F.new] ? 'pos' : ''}">+${r[F.new]}</span> / <span class="${r[F.lost] ? 'neg' : ''}">-${r[F.lost]}</span></td>
+          <td class="c">${r[F.adpt_year] || '-'}</td></tr>`;
+      }).join('') + '</tbody>';
+    // 실측: 표가 영역을 넘으면 행 수를 줄여 다시 그림 (스크롤 방지)
+    if ($('list').offsetHeight > $('tblWrap').clientHeight && pageSize > 5 && filtered.length > pageSize) {
+      const tr = $('list').querySelector('tbody tr'); if (tr) rowH = tr.offsetHeight + 0.5;
+      fixedSize = pageSize - 1; renderTable(); return;
+    }
+    fixedSize = 0;
+    if (!filtered.length) $('list').querySelector('tbody').innerHTML = `<tr><td colspan="${COLS.length}" class="c">조건에 맞는 법인 없음</td></tr>`;
+    $('list').querySelectorAll('th.sort').forEach(th => th.onclick = () => {
+      const k = th.dataset.k; sortDir = (k === sortKey) ? -sortDir : -1; sortKey = k; page = 0; render(); });
+    const from = filtered.length ? page * pageSize + 1 : 0, to = Math.min((page + 1) * pageSize, filtered.length);
+    $('pager').innerHTML = `<span>${fmt(from)}–${fmt(to)} / ${fmt(filtered.length)}건</span>
+      <span class="pg"><button id="first" ${page ? '' : 'disabled'}>«</button><button id="prev" ${page ? '' : 'disabled'}>이전</button>
+      <input id="pgNum" type="number" min="1" max="${pages}" value="${page + 1}"> / ${fmt(pages)}
+      <button id="next" ${page < pages - 1 ? '' : 'disabled'}>다음</button><button id="last" ${page < pages - 1 ? '' : 'disabled'}>»</button></span>`;
+    $('first').onclick = () => { page = 0; renderTable(); };
+    $('prev').onclick = () => { page--; renderTable(); };
+    $('next').onclick = () => { page++; renderTable(); };
+    $('last').onclick = () => { page = pages - 1; renderTable(); };
+    $('pgNum').onchange = e => { page = Math.min(pages, Math.max(1, +e.target.value || 1)) - 1; renderTable(); };
+  }
+
+  function simpleBars(el, pairs, onClick) {
+    if (!pairs.length) { el.innerHTML = '<div class="desc">해당 없음</div>'; return; }
+    const max = pairs[0][1];
+    el.innerHTML = pairs.map(([n, v], i) => `<div class="bar-row click" data-i="${i}" style="grid-template-columns:170px 1fr 62px"><span class="name" title="${n}">${n}</span>
+      <span class="track" style="width:${Math.max(v / max * 100, 0.5)}%"><span class="seg" style="flex:1;background:var(--band-30)"></span></span>
+      <span class="v">${fmt(v)}</span></div>`).join('');
+    el.querySelectorAll('.bar-row').forEach(r => { const [n, v] = pairs[+r.dataset.i];
+      r.onmousemove = e => showTip(e, `<b>${n}</b><br>${fmt(v)}개소 · 클릭 시 필터`); r.onmouseleave = hideTip;
+      r.onclick = () => { hideTip(); onClick(n); }; });
+  }
+  function renderDist() {
+    const s = $('fSido').value;
+    $('sggTitle').textContent = s ? `${s} 시군구 Top 15` : '시군구 Top 15';
+    const cnt = keyFn => { const m = new Map(); filtered.forEach(r => { const k = keyFn(r); m.set(k, (m.get(k) || 0) + 1); });
+      return [...m].sort((a, b) => b[1] - a[1]).slice(0, 15); };
+    simpleBars($('sggBars'), cnt(r => s ? dict.sgg[r[F.sgg]] : dict.sido[r[F.sido]] + '|' + dict.sgg[r[F.sgg]])
+      .map(([k, v]) => [s ? k : short(k.split('|')[0]) + ' ' + k.split('|')[1], v, k]), n => {
+        const k = s ? [s, n] : [Object.keys(SHORT).find(x => short(x) === n.split(' ')[0]) || n.split(' ')[0], n.split(' ').slice(1).join(' ')];
+        $('fSido').value = k[0]; buildSggOptions(); $('fSgg').value = k[1]; showTab('table'); page = 0; render(); });
+    simpleBars($('indBars'), cnt(r => dict.ind[r[F.ind]]), n => { $('fInd').value = n; showTab('table'); page = 0; render(); });
+  }
+
+  function showTab(t) {
+    document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+    $('tabTable').style.display = t === 'table' ? '' : 'none';
+    $('tabDist').style.display = t === 'dist' ? '' : 'none';
+    $('chips').style.display = t === 'table' ? '' : 'none';
+  }
+  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { showTab(b.dataset.tab); render(); });
+
+  $('fSido').onchange = () => { $('fSgg').value = ''; buildSggOptions(); page = 0; render(); };
+  ['fSgg', 'fExcl', 'fGrow'].forEach(id => $(id).onchange = () => { page = 0; render(); });
+  ['fName', 'fInd', 'fMin', 'fInc'].forEach(id => { let t; $(id).oninput = () => { clearTimeout(t); t = setTimeout(() => { page = 0; render(); }, 250); }; });
+  $('reset').onclick = () => { ['fSido', 'fSgg', 'fName', 'fInd', 'fMin', 'fInc'].forEach(id => $(id).value = '');
+    $('fExcl').checked = true; $('fGrow').checked = false; sortKey = 'members'; sortDir = -1; buildSggOptions(); page = 0; render(); };
+  // 웹폰트 로드 후 행 높이가 바뀌므로 다시 맞춤
+  if (document.fonts) document.fonts.ready.then(() => { if (cur && $('v-list').classList.contains('on')) render(); });
+  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (cur && $('v-list').classList.contains('on')) render(); }, 150); });
+
+  // ── CSV 다운로드 (필터 결과 전체) ─────────────
+  $('dl').onclick = () => {
+    if (!cur) return;
+    const H = ['사업장명', '사업자번호(앞6)', '시도', '시군구', '도로명주소', '업종', '가입자', '평균소득(만원)', '연적립금(만원)', '당월취득', '당월상실', '적용연도'];
+    const esc = v => { v = String(v ?? ''); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    const lines = [H.join(',')].concat(filtered.map(r => [r[F.name], r[F.bizno6], dict.sido[r[F.sido]], dict.sgg[r[F.sgg]], dict.addr[r[F.addr]],
+      dict.ind[r[F.ind]], r[F.members], Math.round(r[F.income_k] / 10), r[F.contrib_m], r[F.new], r[F.lost], r[F.adpt_year] || ''].map(esc).join(',')));
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+    a.download = `법인목록_${curBand}_${O.data_ym}_${filtered.length}건.csv`; a.click();
+  };
+
+  // ── 산정 기준 모달 ──────────────────────────
+  const A = O.assumptions;
+  $('noteBody').innerHTML = `
+    · 출처: 공공데이터포털 「국민연금공단_국민연금 가입 사업장 내역」(${O.data_ym}) · 공개 범위: 가입자 3인 이상 법인, 10인 이상 개인사업장<br>
+    · 평균소득 = 당월고지금액 ÷ 가입자수 ÷ 보험료율 ${(A.nps_rate * 100).toFixed(1)}% (기준소득월액 상한 ${fmt(A.income_cap / 1e4)}만원·비과세 미포함 → 과소추정)<br>
+    · 연 적립금 = 평균소득 × 가입자수 (연간 임금총액의 1/12)<br>
+    · 퇴직연금 기도입 여부 식별 불가 → 적립금 합계는 도입 사업장 포함 전체 규모<br>
+    · 영업 비대상 추정 제외(사업장명 키워드): 공공·학교 ${fmt(O.excluded_public)}개소, 건설현장 단위 ${fmt(O.excluded_site)}개소<br>
+    · 사업자등록번호는 원본에서 앞 6자리만 제공`;
+  $('openNote').onclick = () => $('note').classList.add('on');
+  $('closeNote').onclick = () => $('note').classList.remove('on');
+  $('note').onclick = e => { if (e.target.id === 'note') $('note').classList.remove('on'); };
+})();
+</script>
+</body>
+</html>
