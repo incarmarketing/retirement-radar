@@ -89,7 +89,7 @@
     <table class="t et">
       <thead><tr><th>구분</th><th>DB 확정급여형</th><th>DC 확정기여형</th><th>IRP 개인형퇴직연금</th></tr></thead>
       <tbody>
-        <tr><td class="c h">재원</td><td>평균임금 30일분 × 계속근로연수</td><td>매년 연간 임금총액의 1/12 ± 운용수익</td><td>퇴직급여 + 개인납입금 ± 운용수익</td></tr>
+        <tr><td class="c h">재원</td><td class="c" style="white-space:nowrap">평균임금 30일분<br>× 계속근로연수</td><td class="c" style="white-space:nowrap">매년 연간 임금총액의 1/12<br>± 운용수익</td><td class="c" style="white-space:nowrap">퇴직급여 + 개인납입금<br>± 운용수익</td></tr>
         <tr><td class="c h">운용책임</td><td class="c">회사</td><td class="c">가입자</td><td class="c">가입자</td></tr>
         <tr><td class="c h">추가납입</td><td class="c">${yn(0)}</td><td class="c">${yn(1)}</td><td class="c">${yn(1)}</td></tr>
         <tr><td class="c h">중도인출</td><td class="c">${yn(0)}</td><td class="c" colspan="2">${yn(1)} (법정사유 충족 시)</td></tr>
