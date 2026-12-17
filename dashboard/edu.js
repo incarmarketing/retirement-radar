@@ -314,7 +314,7 @@
             row('환산급여', f(conv) + '만원') + row('② 환산급여공제', '− ' + f(d2) + '만원') +
             row('과세표준', f(base) + '만원') + row(`③ 세율 (${(r * 100).toFixed(0)}% 구간)`, f(yTax) + '만원 / 연환산') +
             row('퇴직소득세', f(tax) + '만원', 'hl') + row('지방소득세 (10%)', f(local) + '만원') +
-            row('합계 · 실효세율', `${f(tot)}만원 · ${amt ? (tot / amt * 100).toFixed(2) : 0}%`, 'hl') +
+            row('합계 · 실효세율', `${f(tot)}만원 · ${amt ? (tot / amt * 100).toFixed(2) : 0}%`, 'tot') +
             row('연금 수령 시 (1~10년차 30% 감면)', f(tot * .7) + '만원', 'pe') + '</tbody>';
         }
         $('cAmt').oninput = run; $('cYrs').oninput = run; run();
