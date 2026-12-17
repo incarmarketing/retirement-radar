@@ -441,7 +441,7 @@
 
 <script>
   // 배포 버전: 파일을 바꿀 때마다 숫자를 올리면 브라우저 캐시 대신 새 파일을 받음
-  window.APP_VER = '2026121701';
+  window.APP_VER = '2026121702';
   ['data.js', 'edu.js', 'exam.js', 'korea_map.js'].forEach(f => document.write(`<script src="${f}?v=${window.APP_VER}"><\/script>`));
 </script>
 <script>
@@ -485,14 +485,14 @@
     const listT = sumB(TG, 'cnt');
     const tiles = [
       ['미도입 사업장', sumM('not_adopted'), '곳', '10~299인 · 28~29년 의무화', 'opp'],
-      ['퇴직연금 미가입 근로자', sumM('not_joined'), '명', '10~299인 · 2025 퇴직연금통계', ''],
+      ['미가입 근로자', sumM('not_joined') / 1e4, '만명', '10~299인 · 퇴직연금 미가입', ''],
       ['과거 누적분(추정)', pastT / 1e12, '조원', '미가입 근로자 퇴직금 부채', ''],
       ['영업 리스트 확보', listT, '곳', '국민연금 가입 · 비대상 제외', 'opp'],
     ];
     $('kpis').innerHTML = `<div class="hero-msg"><small>한눈에 보기</small>
         <b>28년부터 단계적 의무화<br>첫 시장은 <em>미도입 ${fmt(Math.round(sumM('not_adopted') / 1e4 * 10) / 10)}만 곳</em></b></div>` +
       tiles.map(([l, v, u, n, c]) => `<div class="mt ${c}"><div class="l">${l}</div>
-        <div class="v" data-to="${v}" data-dp="${u === '조원' ? 1 : 0}">${u === '조원' ? v.toFixed(1) : fmt(v)}<span>${u}</span></div><div class="n">${n}</div></div>`).join('');
+        <div class="v" data-to="${v}" data-dp="${u === '조원' || u === '만명' ? 1 : 0}">${u === '조원' || u === '만명' ? v.toFixed(1) : fmt(v)}<span>${u}</span></div><div class="n">${n}</div></div>`).join('');
     // 첫 진입 때만 숫자 카운트업 (0.9초, 감속)
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       $('kpis').querySelectorAll('.v[data-to]').forEach(el => {
