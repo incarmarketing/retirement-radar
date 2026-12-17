@@ -60,14 +60,14 @@
   .fbar input[type=number]{-moz-appearance:textfield}
   .fbar select:focus,.fbar input:focus{border-color:var(--accent)}
   .fbar select{width:118px}
-  .csel:has(#fType){width:106px}
+  
   .tyi{color:#b45309;font-weight:500}
-  .csel{position:relative;width:100px;flex:none}
+  .csel{position:relative;width:auto;flex:none}
   .csel>select{display:none}
-  .csel-btn{width:100%;height:32px;font:inherit;font-size:12.5px;padding:0 26px 0 10px;border:1px solid var(--line);border-radius:6px;background:#fff;
+  .csel-btn{width:100%;height:32px;font:inherit;font-size:12.5px;padding:0 22px 0 8px;border:1px solid var(--line);border-radius:6px;background:#fff;
        color:var(--text-primary);text-align:center;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
        background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238a8f95' stroke-width='1.5'/%3E%3C/svg%3E");
-       background-repeat:no-repeat;background-position:right 9px center}
+       background-repeat:no-repeat;background-position:right 8px center}
   .csel.open .csel-btn,.csel-btn:focus{border-color:var(--accent);outline:none}
   .csel-list{position:absolute;top:calc(100% + 4px);left:0;min-width:100%;max-height:320px;overflow:auto;z-index:15;background:#fff;
        border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(15,30,60,.14);padding:4px;display:none}
@@ -76,11 +76,12 @@
   .csel-list div:hover{background:var(--accent-soft)}
   .csel-list div.on{color:var(--accent);font-weight:700}
   .csel-list::-webkit-scrollbar{width:6px}.csel-list::-webkit-scrollbar-thumb{background:#d3d8df;border-radius:3px}
-  .fbar input[type=text]{flex:1 1 84px;width:84px;min-width:84px;max-width:200px}
-  .fbar input.num{width:78px}.fbar input.num.w{width:122px}
+  .fbar input[type=text]{flex:1 1 76px;width:76px;min-width:76px;max-width:200px}
+  .fbar input.num{width:78px}.fbar input.num.w{width:106px}
   .fbar .chk{display:flex;align-items:center;gap:5px;font-size:12.5px;color:var(--text-secondary);white-space:nowrap;cursor:pointer}
   .acts{display:flex;align-items:center;gap:6px}
   .fbar .acts{margin-left:auto}
+  .acts>button.ico{width:32px;padding:0;font-size:16px;line-height:1;color:var(--text-secondary)}
   .acts>button{font:inherit;font-size:12.5px;height:32px;padding:0 12px;white-space:nowrap;border:1px solid var(--line);border-radius:7px;background:#fff;cursor:pointer}
   .acts>button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
   .side-foot{padding:10px 18px 14px;border-top:1px solid #26324d;font-size:12.5px;color:var(--side-muted)}
@@ -435,16 +436,16 @@
     <!-- 규모별 목록 -->
     <section class="view" id="v-list">
       <div class="fbar" id="filters">
+        <select id="fBand"></select>
         <select id="fSido"><option value="">시도 전체</option></select>
         <select id="fSgg"><option value="">시군구 전체</option></select>
         <select id="fType"><option value="">사업장 전체</option><option value="0">법인</option><option value="1">개인</option></select>
         <input type="text" id="fName" placeholder="사업장명">
         <input type="text" id="fInd" placeholder="업종명">
-        <input type="number" id="fMin" min="0" placeholder="최소 인원" class="num">
-        <input type="number" id="fInc" min="0" placeholder="평균소득≥(만원)" class="num w">
+        <input type="number" id="fInc" min="0" placeholder="평균소득≥만원" class="num w">
         <label class="chk" title="사업장명으로 추정한 공공기관(시청·군청·교육청 등)·학교·어린이집·종교시설, 건설현장 단위(일용·상용 현장) 사업장 제외"><input type="checkbox" id="fExcl" checked>비대상 제외</label>
-        <label class="chk" title="당월 신규취득자 수 > 상실자 수"><input type="checkbox" id="fGrow">인원 순증만</label>
-        <div class="acts"><button id="reset">초기화</button><button class="primary" id="dl" title="현재 필터 결과를 CSV로 내려받기">CSV 저장</button></div>
+        <label class="chk" title="당월 신규취득자 수 > 상실자 수"><input type="checkbox" id="fGrow">인원 순증</label>
+        <div class="acts"><button id="reset" class="ico" title="필터 초기화" aria-label="필터 초기화">↺</button><button class="primary" id="dl" title="현재 필터 결과를 CSV로 내려받기">CSV 저장</button></div>
       </div>
       <div class="card list-card" id="tabTable">
         <div class="tbl-wrap" id="tblWrap">
@@ -465,7 +466,7 @@
 
 <script>
   // 배포 버전: 파일을 바꿀 때마다 숫자를 올리면 브라우저 캐시 대신 새 파일을 받음
-  window.APP_VER = '2026121706';
+  window.APP_VER = '2026121707';
   ['data.js', 'edu.js', 'exam.js', 'korea_map.js'].forEach(f => document.write(`<script src="${f}?v=${window.APP_VER}"><\/script>`));
 </script>
 <script>
@@ -696,6 +697,7 @@
   async function openBand(band) {
     setNav('list', band);
     curBand = band;
+    $('fBand').value = band; syncSelects();
     const ld = $('loading');
     if (!(window.NPS_BAND && window.NPS_BAND[band])) {
       ld.textContent = '불러오는 중'; ld.classList.remove('hide');
@@ -719,6 +721,7 @@
     const rk = x => { const i = POP.indexOf(x); return i < 0 ? 99 : i; };
     const opts = [...new Set(cur.rows.map(r => r[F.sido]))].map(i => dict.sido[i]).sort((x, y) => rk(x) - rk(y) || x.localeCompare(y, 'ko'));
     $('fSido').innerHTML = '<option value="">시도 전체</option>' + opts.map(s => `<option${s === keep ? ' selected' : ''}>${s}</option>`).join('');
+    $('fSgg').dataset.fit = [...new Set(cur.rows.map(r => dict.sgg[r[F.sgg]]))].reduce((a, x) => x.length > a.length ? x : a, '');
     buildSggOptions();
   }
   function buildSggOptions() {
@@ -752,11 +755,11 @@
 
   function applyFilter() {
     const s = $('fSido').value, g = $('fSgg').value, nm = $('fName').value.trim(), ind = $('fInd').value.trim();
-    const mn = +$('fMin').value || 0, inc = (+$('fInc').value || 0) * 10;
+    const inc = (+$('fInc').value || 0) * 10;
     const ex = $('fExcl').checked, grow = $('fGrow').checked, ty = $('fType').value;
     filtered = cur.rows.filter(r =>
       (!ex || r[F.flag] === 0) && (ty === '' || r[F.type] === +ty) && (!s || dict.sido[r[F.sido]] === s) && (!g || dict.sgg[r[F.sgg]] === g) &&
-      r[F.members] >= mn && r[F.income_k] >= inc && (!grow || r[F.new] > r[F.lost]) &&
+      r[F.income_k] >= inc && (!grow || r[F.new] > r[F.lost]) &&
       (!nm || r[F.name].includes(nm)) && (!ind || dict.ind[r[F.ind]].includes(ind)));
     if (!(sortKey === 'members' && sortDir === -1)) filtered.sort((a, c) => {   // 원본이 가입자 내림차순
       const x = val(a, sortKey), y = val(c, sortKey);
@@ -777,7 +780,15 @@
     const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'csel-btn';
     const list = document.createElement('div'); list.className = 'csel-list';
     box.append(btn, list);
-    const sync = () => { const o = sel.options[sel.selectedIndex]; btn.textContent = o ? o.text : ''; };
+    const sync = () => {
+      const o = sel.options[sel.selectedIndex]; btn.textContent = o ? o.text : '';
+      // 너비 = 가장 긴 항목 글자 폭 + 좌우 여백(8 + 화살표 22) — 모든 선택란 같은 규칙
+      const cs = getComputedStyle(btn), ctx = (enhanceSelect.c ||= document.createElement('canvas').getContext('2d'));
+      ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      const texts = [...sel.options].map(x => x.text).concat(sel.dataset.fit ? [sel.dataset.fit] : []);
+      const w = Math.max(...texts.map(t => ctx.measureText(t).width));
+      box.style.width = Math.ceil(w + 8 + 22 + 4) + 'px';
+    };
     btn.onclick = e => {
       e.stopPropagation();
       const open = !box.classList.contains('open');
@@ -794,7 +805,9 @@
     CSEL.push(sync); sync();
   }
   document.addEventListener('click', () => document.querySelectorAll('.csel.open').forEach(x => x.classList.remove('open')));
-  ['fSido', 'fSgg', 'fType'].forEach(id => enhanceSelect($(id)));
+  $('fBand').innerHTML = [...O.size_labels].reverse().map(k => `<option value="${k}">${k}</option>`).join('');
+  ['fBand', 'fSido', 'fSgg', 'fType'].forEach(id => enhanceSelect($(id)));
+  $('fBand').onchange = () => openBand($('fBand').value);
   const syncSelects = () => CSEL.forEach(f => f());
 
   function render() {
@@ -871,8 +884,8 @@
 
   $('fSido').onchange = () => { $('fSgg').value = ''; buildSggOptions(); page = 0; render(); };
   ['fSgg', 'fType', 'fExcl', 'fGrow'].forEach(id => $(id).onchange = () => { page = 0; render(); });
-  ['fName', 'fInd', 'fMin', 'fInc'].forEach(id => { let t; $(id).oninput = () => { clearTimeout(t); t = setTimeout(() => { page = 0; render(); }, 250); }; });
-  $('reset').onclick = () => { ['fSido', 'fSgg', 'fType', 'fName', 'fInd', 'fMin', 'fInc'].forEach(id => $(id).value = '');
+  ['fName', 'fInd', 'fInc'].forEach(id => { let t; $(id).oninput = () => { clearTimeout(t); t = setTimeout(() => { page = 0; render(); }, 250); }; });
+  $('reset').onclick = () => { ['fSido', 'fSgg', 'fType', 'fName', 'fInd', 'fInc'].forEach(id => $(id).value = '');
     $('fExcl').checked = true; $('fGrow').checked = false; sortKey = 'members'; sortDir = -1; buildSggOptions(); page = 0; render(); };
   // 웹폰트 로드 후 행 높이가 바뀌므로 다시 맞춤
   if (document.fonts) document.fonts.ready.then(() => { if (cur && $('v-list').classList.contains('on')) render(); });
