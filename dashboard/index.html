@@ -465,7 +465,7 @@
 
 <script>
   // 배포 버전: 파일을 바꿀 때마다 숫자를 올리면 브라우저 캐시 대신 새 파일을 받음
-  window.APP_VER = '2026121705';
+  window.APP_VER = '2026121706';
   ['data.js', 'edu.js', 'exam.js', 'korea_map.js'].forEach(f => document.write(`<script src="${f}?v=${window.APP_VER}"><\/script>`));
 </script>
 <script>
@@ -508,7 +508,7 @@
     const pastT = TG.reduce((a, k) => { const b = B[k], m = MKb[k] || {}; return a + (b.members ? (m.not_joined || 0) * (b.contrib / b.members) * (TENb[k] || 0) : 0); }, 0);
     const listT = sumB(TG, 'cnt');
     const tiles = [
-      ['미도입 사업장', sumM('not_adopted'), '곳', '10인 미만 제외 · 28~29년 의무화', 'opp'],
+      ['미도입 사업장', sumM('not_adopted'), '곳', '10~299인 · 10인 미만 제외', 'opp'],
       ['미가입 근로자', sumM('not_joined') / 1e4, '만명', '10~299인 · 퇴직연금 미가입', ''],
       ['과거 누적분(추정)', pastT / 1e12, '조원', '미가입 근로자 퇴직금 부채', ''],
       ['영업 리스트 확보', listT, '곳', '국민연금 가입 · 비대상 제외', 'opp'],
