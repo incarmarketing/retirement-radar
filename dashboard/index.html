@@ -104,6 +104,7 @@
   .hero-msg small{font-size:11.5px;color:#8fb3e6;letter-spacing:.04em}
   .hero-msg b{font-family:var(--display);font-weight:800;font-size:clamp(16px,1.25vw,20px);line-height:1.35;letter-spacing:-.02em}
   .hero-msg b em{font-style:normal;color:#5eead4}
+  .hero-msg .ex{font-size:11px;color:#8fa6cc}
   .mt{padding:13px 18px;display:flex;flex-direction:column;justify-content:center;gap:2px;border-left:1px solid rgba(255,255,255,.08);background:#13254a;min-width:0}
   .mt .l{font-size:12px;color:#a9b8d3;white-space:nowrap}
   .mt .v{font-family:var(--display);font-weight:800;font-size:clamp(22px,1.75vw,30px);line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -464,7 +465,7 @@
 
 <script>
   // 배포 버전: 파일을 바꿀 때마다 숫자를 올리면 브라우저 캐시 대신 새 파일을 받음
-  window.APP_VER = '2026121704';
+  window.APP_VER = '2026121705';
   ['data.js', 'edu.js', 'exam.js', 'korea_map.js'].forEach(f => document.write(`<script src="${f}?v=${window.APP_VER}"><\/script>`));
 </script>
 <script>
@@ -507,13 +508,13 @@
     const pastT = TG.reduce((a, k) => { const b = B[k], m = MKb[k] || {}; return a + (b.members ? (m.not_joined || 0) * (b.contrib / b.members) * (TENb[k] || 0) : 0); }, 0);
     const listT = sumB(TG, 'cnt');
     const tiles = [
-      ['미도입 사업장', sumM('not_adopted'), '곳', '10~299인 · 28~29년 의무화', 'opp'],
+      ['미도입 사업장', sumM('not_adopted'), '곳', '10인 미만 제외 · 28~29년 의무화', 'opp'],
       ['미가입 근로자', sumM('not_joined') / 1e4, '만명', '10~299인 · 퇴직연금 미가입', ''],
       ['과거 누적분(추정)', pastT / 1e12, '조원', '미가입 근로자 퇴직금 부채', ''],
       ['영업 리스트 확보', listT, '곳', '국민연금 가입 · 비대상 제외', 'opp'],
     ];
     $('kpis').innerHTML = `<div class="hero-msg"><small>한눈에 보기</small>
-        <b>28년부터 단계적 의무화<br>첫 시장은 <em>미도입 ${fmt(Math.round(sumM('not_adopted') / 1e4 * 10) / 10)}만 곳</em></b></div>` +
+        <b>28년부터 단계적 의무화<br>첫 시장은 <em>미도입 ${fmt(Math.round(sumM('not_adopted') / 1e4 * 10) / 10)}만 곳</em></b><span class="ex">10~299인 기준 · 10인 미만 제외</span></div>` +
       tiles.map(([l, v, u, n, c]) => `<div class="mt ${c}"><div class="l">${l}</div>
         <div class="v" data-to="${v}" data-dp="${u === '조원' || u === '만명' ? 1 : 0}">${u === '조원' || u === '만명' ? v.toFixed(1) : fmt(v)}<span>${u}</span></div><div class="n">${n}</div></div>`).join('');
     // 첫 진입 때만 숫자 카운트업 (0.9초, 감속)
