@@ -382,6 +382,11 @@
   .flow:not(.v) .fs:not(:last-child):after{content:"›";position:absolute;right:-10px;top:50%;transform:translateY(-50%);color:var(--line-strong);font-size:18px}
   @media(max-height:720px),(max-width:1240px){.edu{--fs:12px}.edu-body,.edu .eg,.edu .stack{gap:8px}.edu .card{padding:9px 14px}.edu table.et td{padding:2px 8px;line-height:1.35}
     .edu .tw,.edu .flow,.edu .prot{margin-top:4px}.edu .fs{padding-top:4px;padding-bottom:4px}.edu .two>div,.edu .prot>div,.edu .prin>div{padding:4px 12px}}
+  .edu .prot.ch{grid-template-columns:repeat(3,1fr)}.edu .prot.ch b{color:var(--accent);font-size:calc(var(--fs) + 3px)}
+  .edu .prot em{font-style:normal;font-weight:700;color:var(--text-primary);margin-top:4px}
+  .edu .prot.qa>div{line-height:1.5}.ez th small{display:block;font-weight:400;color:var(--text-muted);font-size:calc(var(--fs) - 1.5px)}
+  .cin.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.cin.c3 input{width:100%;box-sizing:border-box}
+  @media(max-height:720px){.sub-nav .nav{padding-top:5px;padding-bottom:5px}}
   .edu td,.edu .two>div,.edu .prot>div{word-break:keep-all}
   .fs.now{background:var(--accent-soft);border-color:var(--accent)}.fs.now span{color:var(--accent);font-weight:700}
   .two,.prin{flex:1;display:grid;grid-auto-rows:1fr;gap:6px;margin-top:6px}
@@ -543,7 +548,7 @@
 
 <script>
   // 배포 버전: 파일을 바꿀 때마다 숫자를 올리면 브라우저 캐시 대신 새 파일을 받음
-  window.APP_VER = '2026123117';
+  window.APP_VER = '2026123118';
   ['data.js', 'edu.js', 'exam.js', 'korea_map.js'].forEach(f => document.write(`<script src="${f}?v=${window.APP_VER}"><\/script>`));
 </script>
 <script>
