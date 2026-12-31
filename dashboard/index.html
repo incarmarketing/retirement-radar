@@ -144,13 +144,10 @@
   .hm-in input{width:100%;height:clamp(30px,4.6vh,44px);margin:0;accent-color:#5eead4;cursor:pointer}
   .hm-in label i{font-style:normal}
   .hm-in label span{display:flex;justify-content:space-between;font-size:clamp(12.5px,.95vw,16px);color:#a9b8d3}
-  .hm-tg,.hm-go{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .hm-tg button{height:clamp(38px,5.4vh,54px);font-size:clamp(14px,1.08vw,19px);border:1px solid #5eead4;background:transparent;color:#5eead4}
-  .hm-tg button[aria-pressed=true]{background:#5eead4;color:var(--navy)}
+  .hm-go{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .hm-ft{display:grid;grid-template-columns:1fr 1fr;gap:20px;border-top:1px solid #3a4a70;padding-top:clamp(10px,2.2vh,24px)}
   .hm-ft b{font-family:var(--display);font-weight:700;font-size:clamp(16.5px,1.38vw,25px)}
   .hm-ft p{margin:2px 0 0;font-size:clamp(13px,1.02vw,18px);line-height:1.5;color:#c3cee2}
-  .hm-go{grid-template-columns:1.3fr 1fr}
   .hm-go button{height:clamp(42px,6vh,62px);font-size:clamp(15px,1.15vw,21px);border:1px solid #8a9abd;background:transparent;color:#fff}
   .hm-go button:first-child{background:#fff;border-color:#fff;color:var(--navy)}
   .hm-keep{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);align-items:center;background:#f5b73d;color:var(--navy);padding:clamp(12px,2.3vh,28px) 0;word-break:keep-all}
@@ -463,14 +460,13 @@
         <div><div class="hm-amt" id="hmFee"></div><div class="hm-y3">3년차에는 <b id="hmFee3"></b></div></div>
         <div class="hm-in">
           <label>몇 곳을 맡을 수 있을까요?<input type="range" id="hmN" min="1" max="30" value="10"><span><i>1곳</i><i>30곳</i></span></label>
-          <div class="hm-tg" id="hmTg"><button type="button" data-a="1">이미 쌓인 돈까지</button><button type="button" data-a="0">새로 쌓이는 돈만</button></div>
         </div>
         <div class="hm-ft">
           <div><b>10곳 중 <span id="hmTen"></span>곳</b><p>아직 퇴직연금이 없는 회사</p></div>
           <div id="hmEx"><b></b><p>자격과 등록이 있어야 권유 가능</p></div>
         </div>
         <div class="hm-go"><button type="button" id="goList">물어볼 회사 찾기</button><button type="button" id="goExam">자격시험 보기</button></div>
-        <div class="foot">적립금 전액 자문, 연 0.5% 가정</div>
+        <div class="foot">이미 쌓인 퇴직금까지 전액 자문, 연 0.5% 가정</div>
       </div>
       <div class="hm-keep">
         <h2>내 고객 퇴직연금,<br>다른 사람에게 맡길 건가요?</h2>
@@ -542,7 +538,7 @@
 
 <script>
   // 배포 버전: 파일을 바꿀 때마다 숫자를 올리면 브라우저 캐시 대신 새 파일을 받음
-  window.APP_VER = '2026123110';
+  window.APP_VER = '2026123112';
   ['data.js', 'edu.js', 'exam.js', 'korea_map.js'].forEach(f => document.write(`<script src="${f}?v=${window.APP_VER}"><\/script>`));
 </script>
 <script>
@@ -760,19 +756,17 @@
   {
     // 만원 단위 가정: 1인당 연 적립 360, 이미 쌓인 돈 2,250, 자문수수료 연 0.5%
     const PER_NEW = 360, PER_PAST = 2250, RATE = .005, SIZES = [30, 50, 100];
-    let people = 50, all = true;
+    let people = 50;
     const wonK = v => { v = v < 1000 ? Math.round(v) : Math.round(v / 10) * 10; const e = Math.floor(v / 1e4), m = v % 1e4;
       return (e ? e + '억 ' : '') + (m ? (e && m % 1000 === 0 ? m / 1000 + '천만' : fmt(m) + '만') : '') + '원'; };
     $('hmSize').innerHTML = SIZES.map(p => `<button type="button" data-p="${p}">${p}명</button>`).join('');
     const draw = () => {
-      const n = +$('hmN').value, fee = y => Math.round(people * (PER_NEW * y + (all ? PER_PAST : 0)) * RATE) * n;
+      const n = +$('hmN').value, fee = y => Math.round(people * (PER_NEW * y + PER_PAST) * RATE) * n;
       $('hmYear').textContent = people >= 100 ? 28 : 29; $('hmPpl').textContent = people; $('hmPay').textContent = wonK(people * PER_NEW);
       $('hmCnt').textContent = n; $('hmFee').textContent = wonK(fee(1)); $('hmFee3').textContent = wonK(fee(3));
       $('hmSize').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.p === people));
-      $('hmTg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', !!+b.dataset.a === all));
     };
     $('hmSize').onclick = e => { if (e.target.dataset.p) { people = +e.target.dataset.p; draw(); } };
-    $('hmTg').onclick = e => { if (e.target.dataset.a) { all = !!+e.target.dataset.a; draw(); } };
     $('hmN').oninput = draw; draw();
     $('hmTen').textContent = Math.round((100 - ((O.market && O.market.total && O.market.total.adopt_rate) || 28.1)) / 10);
     const t0 = new Date(); t0.setHours(0, 0, 0, 0);
