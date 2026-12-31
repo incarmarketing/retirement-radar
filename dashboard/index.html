@@ -4,8 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FA 소득확대 프로젝트</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/variable/woff2/SUIT-Variable.css" rel="stylesheet">
 <style>
   :root{
@@ -17,11 +16,11 @@
     --band-10:#84b9f3; --band-30:#257de0; --band-100:#0f4a96;
     /* 홈 요약용: 기회(청록) · 남색 바탕 */
     --opp:#0d9488; --opp-soft:#e6f6f4; --navy:#0f1d3a;
-    --display:"SUIT Variable","SUIT","Noto Sans KR",sans-serif;
+    --display:"SUIT Variable","SUIT","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
   }
   *{box-sizing:border-box}
   html,body{height:100%;margin:0;overflow:hidden}
-  body{background:var(--surface-0);color:var(--text-primary);font-family:"Noto Sans KR","Malgun Gothic",sans-serif;font-size:13px;line-height:1.45}
+  body{background:var(--surface-0);color:var(--text-primary);font-family:var(--display);font-size:13px;line-height:1.45}
   .app{display:grid;grid-template-columns:250px 1fr;height:100vh}
 
   /* ── 사이드바 ── */
@@ -291,6 +290,8 @@
   .tabs button{border:0;background:none;font:inherit;font-size:12.5px;padding:5px 14px;border-radius:6px;cursor:pointer;color:var(--text-secondary)}
   .tabs button.on{background:#fff;color:var(--text-primary);font-weight:500;box-shadow:0 1px 2px rgba(0,0,0,.08)}
   .list-card{flex:1;padding:10px 14px 8px}
+  .lnote{flex:none;margin:0 0 8px;padding:6px 12px;border-radius:7px;background:#fff4ec;color:var(--text-secondary);font-size:12.5px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lnote b{color:#c2410c;font-weight:700;margin-right:10px}
   .tbl-wrap{flex:1;min-height:0;overflow:hidden;position:relative}
   #list{table-layout:fixed}
   #list th.sort{cursor:pointer}
@@ -424,7 +425,7 @@
   .modal .box{background:#fff;border-radius:12px;padding:20px 24px;max-width:760px;font-size:12.5px;line-height:1.8;color:var(--text-secondary)}
   .modal .box h3{margin:0 0 8px;color:var(--text-primary);font-size:15px}
   .modal .box{max-width:min(980px,94vw)}
-  .ntbl{width:100%;border-collapse:collapse;font-family:"Noto Sans KR",sans-serif;font-size:12.5px;line-height:1.5;color:var(--text-primary);margin-top:4px}
+  .ntbl{width:100%;border-collapse:collapse;font-family:var(--display);font-size:12.5px;line-height:1.5;color:var(--text-primary);margin-top:4px}
   .ntbl thead th{background:#f1f2f4;font-weight:700;text-align:center;padding:7px 10px;border-top:2px solid var(--text-primary);border-bottom:3px double var(--line-strong)}
   .ntbl tbody th{font-weight:700;text-align:center;background:#fafbfc;white-space:nowrap;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
   .ntbl tbody th small{font-weight:400;color:var(--text-muted)}
@@ -532,6 +533,7 @@
         <div class="acts"><button id="reset" class="ico" title="필터 초기화" aria-label="필터 초기화">↺</button><button class="primary" id="dl" title="현재 필터 결과를 CSV로 내려받기">CSV 저장</button></div>
       </div>
       <div class="card list-card" id="tabTable">
+        <p class="lnote" id="lnote"></p>
         <div class="tbl-wrap" id="tblWrap">
           <div class="loading hide" id="loading"></div>
           <table class="t" id="list"></table>
@@ -550,7 +552,7 @@
 
 <script>
   // 배포 버전: 파일을 바꿀 때마다 숫자를 올리면 브라우저 캐시 대신 새 파일을 받음
-  window.APP_VER = '2026123122';
+  window.APP_VER = '2026123123';
   ['data.js', 'edu.js', 'exam.js', 'korea_map.js'].forEach(f => document.write(`<script src="${f}?v=${window.APP_VER}"><\/script>`));
 </script>
 <script>
@@ -806,6 +808,9 @@
     setNav('list', band);
     curBand = band;
     $('fBand').value = band; syncSelects();
+    // 목록은 국민연금 가입 사업장 → 퇴직연금 미도입 명단으로 오해하지 않도록 규모별 도입 비율과 함께 안내
+    const ar = ((O.market.bands || {})[band] || {}).adopt_rate;
+    $('lnote').innerHTML = '<b>퇴직연금 미도입 회사 명단이 아님</b>국민연금 가입 회사 목록' + (ar ? `, ${band}은 10곳 중 ${Math.round(ar / 10)}곳이 이미 도입 (2025년 퇴직연금통계 ${ar.toFixed(1)}%)` : '');
     const ld = $('loading');
     if (!(window.NPS_BAND && window.NPS_BAND[band])) {
       ld.textContent = '불러오는 중'; ld.classList.remove('hide');
@@ -955,7 +960,7 @@
     $('list').querySelectorAll('th.sort').forEach(th => th.onclick = () => {
       const k = th.dataset.k; sortDir = (k === sortKey) ? -sortDir : -1; sortKey = k; page = 0; render(); });
     const from = filtered.length ? page * pageSize + 1 : 0, to = Math.min((page + 1) * pageSize, filtered.length);
-    $('pager').innerHTML = `<span>${fmt(from)}–${fmt(to)} / ${fmt(filtered.length)}건</span>
+    $('pager').innerHTML = `<span>${fmt(from)}~${fmt(to)} / ${fmt(filtered.length)}건</span>
       <span class="pg"><button id="first" ${page ? '' : 'disabled'}>«</button><button id="prev" ${page ? '' : 'disabled'}>이전</button>
       <input id="pgNum" type="number" min="1" max="${pages}" value="${page + 1}"> / ${fmt(pages)}
       <button id="next" ${page < pages - 1 ? '' : 'disabled'}>다음</button><button id="last" ${page < pages - 1 ? '' : 'disabled'}>»</button></span>`;
