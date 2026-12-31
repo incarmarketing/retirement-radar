@@ -550,7 +550,7 @@
 
 <script>
   // 배포 버전: 파일을 바꿀 때마다 숫자를 올리면 브라우저 캐시 대신 새 파일을 받음
-  window.APP_VER = '2026123119';
+  window.APP_VER = '2026123120';
   ['data.js', 'edu.js', 'exam.js', 'korea_map.js'].forEach(f => document.write(`<script src="${f}?v=${window.APP_VER}"><\/script>`));
 </script>
 <script>
@@ -840,8 +840,8 @@
 
   // [헤더, 키, 고정폭(px) 또는 가변비율(r)]
   const COLS = [
-    ['순위', null, 46], ['사업장명', 'name', 'r40'], ['전화', null, 60], ['구분', 'type', 56], ['사업자번호', 'bizno6', 84], ['지역', 'region', 'r21'], ['도로명', 'addr', 'r13'],
-    ['업종', 'ind', 'r26'], ['가입자', 'members', 66], ['평균소득(만원)', 'income_k', 108], ['과거분(만원)', 'past_m', 104], ['당월 취득/상실', 'netc', 108], ['적용연도', 'adpt_year', 76],
+    ['순위', null, 46], ['사업장명', 'name', 'r36'], ['전화', null, 60], ['구분', 'type', 56], ['사업자번호', 'bizno6', 84], ['지역', 'region', 'r21'], ['도로명', 'addr', 'r19'],
+    ['업종', 'ind', 'r24'], ['가입자', 'members', 66], ['평균소득(만원)', 'income_k', 108], ['과거분(만원)', 'past_m', 104], ['당월 취득/상실', 'netc', 108], ['적용연도', 'adpt_year', 76],
   ];
   // 전화 찾기: 번호는 저장하지 않고 '회사명 + 시군구'로 네이버 지도 검색을 새 창에 엶
   const telUrl = (name, sido, sgg) => {
