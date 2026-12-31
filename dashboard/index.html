@@ -550,7 +550,7 @@
 
 <script>
   // 배포 버전: 파일을 바꿀 때마다 숫자를 올리면 브라우저 캐시 대신 새 파일을 받음
-  window.APP_VER = '2026123120';
+  window.APP_VER = '2026123121';
   ['data.js', 'edu.js', 'exam.js', 'korea_map.js'].forEach(f => document.write(`<script src="${f}?v=${window.APP_VER}"><\/script>`));
 </script>
 <script>
@@ -845,7 +845,7 @@
   ];
   // 전화 찾기: 번호는 저장하지 않고 '회사명 + 시군구'로 네이버 지도 검색을 새 창에 엶
   const telUrl = (name, sido, sgg) => {
-    const nm = name.replace(/\(주\)|㈜|\(유\)|\(합\)|\(재\)|\(사\)|주식회사|유한책임회사|유한회사|합자회사|합명회사/g, ' ').replace(/\s+/g, ' ').trim() || name;
+    const nm = name.normalize('NFKC').replace(/\(주\)|㈜|\(유\)|\(합\)|\(재\)|\(사\)|주식회사|유한책임회사|유한회사|합자회사|합명회사/g, ' ').replace(/\s+/g, ' ').trim() || name;
     return 'https://map.naver.com/p/search/' + encodeURIComponent(sido === '주소 미상' ? nm : `${nm} ${sgg || sido}`);
   };
   function roadOnly(ad, sgg) {
