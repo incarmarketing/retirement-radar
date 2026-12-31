@@ -118,8 +118,8 @@
   .kpi .note{color:var(--text-muted);font-size:11px}
   /* ── 홈: 대화 + 소득 (니즈환기 전용, 시장 규모·일정 상세는 현황에만 둠) ── */
   #v-home{margin:-16px -20px;gap:0}
-  #v-home.on{display:grid;grid-template-columns:minmax(0,1.14fr) minmax(0,1fr)}
-  .hm{display:flex;flex-direction:column;justify-content:space-between;gap:12px;min-width:0;min-height:0;padding:clamp(26px,5vh,58px) clamp(30px,3vw,60px) clamp(20px,3.8vh,42px);word-break:keep-all}
+  #v-home.on{display:grid;grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+  .hm{display:flex;flex-direction:column;justify-content:space-between;gap:12px;min-width:0;min-height:0;padding:clamp(18px,3.8vh,46px) clamp(30px,3vw,60px) clamp(12px,2.4vh,28px);word-break:keep-all}
   .hm.talk{background:#eef3fa}.hm.gain{background:var(--navy);color:#fff}
   .hm .lead{margin:0 0 .5em;font-size:clamp(15px,1.15vw,21px);font-weight:700;color:var(--accent)}
   .hm h1{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(34px,min(3.4vw,6vh),66px);line-height:1.26;letter-spacing:-.035em;color:var(--navy)}
@@ -153,6 +153,10 @@
   .hm-go{grid-template-columns:1.3fr 1fr}
   .hm-go button{height:clamp(42px,6vh,62px);font-size:clamp(15px,1.15vw,21px);border:1px solid #8a9abd;background:transparent;color:#fff}
   .hm-go button:first-child{background:#fff;border-color:#fff;color:var(--navy)}
+  .hm-keep{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);align-items:center;background:#f5b73d;color:var(--navy);padding:clamp(12px,2.3vh,28px) 0;word-break:keep-all}
+  .hm-keep h2,.hm-keep p{margin:0;padding:0 clamp(30px,3vw,60px)}
+  .hm-keep h2{font-family:var(--display);font-weight:800;font-size:clamp(20px,min(2vw,3.6vh),38px);line-height:1.34;letter-spacing:-.035em}
+  .hm-keep p{font-size:clamp(14px,min(1.12vw,2.1vh),21px);line-height:1.6}
   .hm button:hover{filter:brightness(.94)}
   .hm button:focus-visible,.hm input:focus-visible{outline:3px solid #f5b73d;outline-offset:2px}
   .ov-grid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:12px}
@@ -455,7 +459,7 @@
         <div class="foot">상담 장면을 가정한 예시입니다. 1인당 연 360만원 적립 기준</div>
       </div>
       <div class="hm gain">
-        <h2>이런 회사 <span id="hmCnt"></span>곳을 맡으면<br>첫해 내 수수료</h2>
+        <h2>이 대화로 <span id="hmCnt"></span>곳의 자문계약을<br>체결할 수 있다면 첫해 내 수수료는</h2>
         <div><div class="hm-amt" id="hmFee"></div><div class="hm-y3">3년차에는 <b id="hmFee3"></b></div></div>
         <div class="hm-in">
           <label>몇 곳을 맡을 수 있을까요?<input type="range" id="hmN" min="1" max="30" value="10"><span><i>1곳</i><i>30곳</i></span></label>
@@ -467,6 +471,10 @@
         </div>
         <div class="hm-go"><button type="button" id="goList">물어볼 회사 찾기</button><button type="button" id="goExam">자격시험 보기</button></div>
         <div class="foot">적립금 전액 자문, 연 0.5% 가정</div>
+      </div>
+      <div class="hm-keep">
+        <h2>내가 묻지 않으면,<br>내 기고객에게 다른 사람이 묻습니다</h2>
+        <p>퇴직연금을 맡은 사람은 해마다 대표님을 만납니다.<br>법인보험 갱신까지 흔들리기 전에 <b>기고객부터 먼저 찾아가세요.</b></p>
       </div>
     </section>
 
@@ -534,7 +542,7 @@
 
 <script>
   // 배포 버전: 파일을 바꿀 때마다 숫자를 올리면 브라우저 캐시 대신 새 파일을 받음
-  window.APP_VER = '2026123107';
+  window.APP_VER = '2026123108';
   ['data.js', 'edu.js', 'exam.js', 'korea_map.js'].forEach(f => document.write(`<script src="${f}?v=${window.APP_VER}"><\/script>`));
 </script>
 <script>
