@@ -455,7 +455,7 @@
         <div class="foot">상담 장면을 가정한 예시입니다. 1인당 연 360만원 적립 기준</div>
       </div>
       <div class="hm gain">
-        <h2>이 대화가 <span id="hmCnt"></span>곳의 자문계약이 되면<br>첫해 내 수수료는</h2>
+        <h2>이런 회사 <span id="hmCnt"></span>곳을 맡으면<br>첫해 내 수수료</h2>
         <div><div class="hm-amt" id="hmFee"></div><div class="hm-y3">3년차에는 <b id="hmFee3"></b></div></div>
         <div class="hm-in">
           <label>몇 곳을 맡을 수 있을까요?<input type="range" id="hmN" min="1" max="30" value="10"><span><i>1곳</i><i>30곳</i></span></label>
@@ -534,7 +534,7 @@
 
 <script>
   // 배포 버전: 파일을 바꿀 때마다 숫자를 올리면 브라우저 캐시 대신 새 파일을 받음
-  window.APP_VER = '2026123105';
+  window.APP_VER = '2026123107';
   ['data.js', 'edu.js', 'exam.js', 'korea_map.js'].forEach(f => document.write(`<script src="${f}?v=${window.APP_VER}"><\/script>`));
 </script>
 <script>
@@ -680,7 +680,7 @@
   {
     const c = k => fmt(B[k].cnt);
     // 진행상황은 날짜로 자동 판단하지 않고 직접 확인한 상태로 표기 (확인일 갱신 필요)
-    const CHECKED = '2026.12.15';
+    const CHECKED = '2026.12.31';
     // 전체 미도입(통계) · 우리 리스트 법인 수
     const mk = ks => `미도입 <b>${fmt(ks.reduce((a, k) => a + ((O.market.bands[k] || {}).not_adopted || 0), 0))}</b> · 리스트 <b>${fmt(ks.reduce((a, k) => a + B[k].cnt, 0))}</b>`;
     // [상태, 시점, 단계, 설명, 링크(외부 URL 또는 내부 목록 '#규모')]
@@ -689,8 +689,8 @@
     const BILL = 'https://likms.assembly.go.kr/bill/main.do';
     const ST = [
       ['done',  '26.10.29', '정부 방안 발표', '당정협의 「퇴직연금<br>기능강화 방안」', KR],
-      ['check', '26.11',    '근퇴법 개정안 발의', '정부 계획 · 발의 확인 필요', BILL],
-      ['plan',  '26.12',    '국회 본회의 통과', '정부 목표 · 통과 후 1년 준비', BILL],
+      ['done',  '26.12.16', '근퇴법 개정안 발의', '최기상 의원 등 21명', BILL],
+      ['check', '26.12',    '국회 본회의 통과', '정부 목표 · 통과 후 1년 준비', BILL],
       ['plan',  '27년',     '준비·조기도입 지원', '적립금 매칭 60억<br>융자비용 보전 62억', MOEL],
       ['plan',  '28년',     '100인 이상 의무화', mk(['100~299인', '300인 이상']), '#100~299인'],
       ['plan',  '29년',     '10~99인 의무화', mk(['10~29인', '30~99인']) + '<span class="tag">핵심</span>', '#30~99인'],
@@ -770,7 +770,7 @@
     const t0 = new Date(); t0.setHours(0, 0, 0, 0);
     const dd = s => Math.round((new Date(s + 'T00:00:00') - t0) / 864e5), ex = (window.EXAM_SCHEDULE || []).find(r => dd(r[3]) >= 0);
     $('hmEx').querySelector('b').textContent = !ex ? '자격시험' : dd(ex[2]) > 0 ? `${dd(ex[2])}일 뒤 시험 접수` : '지금 시험 접수 중';
-    $('goList').onclick = () => openBand(people >= 100 ? '100~299인' : '30~99인');
+    $('goList').onclick = () => setNav('overview');   // 지도에서 지역을 고르도록 현황으로 이동
     $('goExam').onclick = () => openEdu('exam2027');
   }
   navs().forEach(n => n.onclick = () => (n.dataset.view === 'overview' || n.dataset.view === 'home') ? setNav(n.dataset.view)
