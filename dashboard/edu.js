@@ -129,6 +129,68 @@
 </div>`,
     },
 
+    // ───────────────────────────────── 2-1. 기금형 · 푸른씨앗 (지원 조건은 매년 고시로 바뀜 → 연초 확인)
+    {
+      id: 'fund', nav: '기금형 · 푸른씨앗', title: '기금형 퇴직연금 · 푸른씨앗',
+      sub: '가입 대상 확대 · DC와 비교 · 수익률 · 도입 추진 중인 기금형',
+      src: '출처: 고용노동부 · 근로복지공단 · 「퇴직연금 기능강화 방안」(2026.10.29) · 2026년 12월 확인 · 지원 조건은 매년 고시로 변경',
+      html: `
+<div class="card" style="flex:.44">
+  <h2>푸른씨앗 가입 대상 <small>중소기업퇴직연금기금 · 근로복지공단 운영</small></h2>
+  <div class="flow" id="fundSteps"></div>
+</div>
+<div class="eg g-cmp" style="flex:1.9">
+  <div class="card">
+    <h2>DC와 푸른씨앗 비교</h2>
+    <table class="t et">
+      <thead><tr><th>구분</th><th>DC (금융회사와 계약)</th><th>푸른씨앗 (기금형)</th></tr></thead>
+      <tbody>
+        <tr><td class="c h">운용</td><td class="c">직원이 상품을 직접 선택</td><td class="c">여러 회사 적립금을 모아 전문기관이 운용</td></tr>
+        <tr><td class="c h">회사 부담금</td><td class="c" colspan="2">연간 임금총액의 1/12 이상</td></tr>
+        <tr><td class="c h">퇴직급여</td><td class="c" colspan="2">부담금 ± 운용수익</td></tr>
+        <tr><td class="c h">원금 보장</td><td class="c">원리금보장 상품 선택 가능</td><td class="c">보장 안 됨</td></tr>
+        <tr><td class="c h">가입 절차</td><td class="c">규약 작성 · 노동관서 신고</td><td class="c">표준계약서 작성 · 신고 불필요</td></tr>
+        <tr><td class="c h">수수료</td><td class="c">금융회사별로 다름</td><td class="c">26년 가입 시 3년 면제</td></tr>
+        <tr><td class="c h">정부 지원</td><td class="c">27년 조기 도입 지원 추진</td><td class="c">30인 이하 · 월보수 281만원 미만 직원<br>부담금의 10%씩 회사·직원에게 3년간</td></tr>
+        <tr><td class="c h">중도인출</td><td class="c" colspan="2">법정사유 충족 시 가능</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="stack">
+    <div class="card" style="flex:1.3">
+      <h2>어떤 회사에 맞나</h2>
+      <div class="two">
+        <div><b>푸른씨앗</b><span>지원금 대상 직원이 많은 30인 이하 회사<br>직원이 직접 운용하기 어려운 회사</span></div>
+        <div><b>DC</b><span>100인 이상 회사<br>직원이 상품을 고르고 운용 자문을 받고 싶은 회사</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>푸른씨앗 연 수익률</h2>
+      <div class="mini-cols" id="fundCols"></div>
+    </div>
+  </div>
+</div>
+<div class="card" style="flex:.46">
+  <h2>새로 추진 중인 기금형 <small>DC · IRP 대상 · 국회 논의 중</small></h2>
+  <div class="prot" style="grid-template-columns:repeat(3,1fr)">
+    <div><b>금융기관 개방형</b>금융회사가 단독 또는 공동으로 설립하는 영리 주식회사</div>
+    <div><b>연합형</b>여러 회사나 전국단위 노사단체가 함께 만드는 비영리법인</div>
+    <div><b>공공기관 개방형</b>푸른씨앗 등 공공기관이 운영 · 별도 공단 설립도 추진</div>
+  </div>
+</div>`,
+      init() {
+        // 현재 단계는 접속한 날짜로 판단
+        const st = [['2022-09-01', '22.9 ~ 26.6', '30인 이하'], ['2026-07-01', '26.7 ~ 26.12', '50인 미만'],
+                    ['2027-01-01', '27.1.1부터', '100인 미만'], ['2028-01-01', '28.1부터 (정부 계획)', '300인까지']];
+        const now = new Date(), cur = st.reduce((a, s, i) => new Date(s[0] + 'T00:00:00') <= now && i < 3 ? i : a, 0);
+        document.getElementById('fundSteps').innerHTML = st.map((s, i) =>
+          `<div class="fs${i === cur ? ' now' : ''}"><i>${i + 1}</i><b>${s[2]}</b><span>${s[1]}${i === cur ? ' · 현재' : ''}</span></div>`).join('');
+        const d = [['2023', 6.97], ['2024', 6.52], ['2025', 8.67]];
+        document.getElementById('fundCols').innerHTML = d.map(([y, v]) =>
+          `<div class="mc"><span class="mv">${v}%</span><span class="mb" style="height:${v / 8.67 * 72}%"></span><span class="ml">${y}</span></div>`).join('');
+      },
+    },
+
     // ───────────────────────────────── 3. 지급·이전
     {
       id: 'payout', nav: '지급 · 이전 · 폐지', title: '퇴직급여 지급 · 계약이전 · 중단/폐지',
@@ -415,6 +477,6 @@
 </div>`,
     },
   ];
-  PAGES.forEach(p => p.src = SRC);
+  PAGES.forEach(p => p.src = p.src || SRC);
   window.EDU_PAGES = PAGES;
 })();

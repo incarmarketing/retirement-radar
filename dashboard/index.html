@@ -380,6 +380,9 @@
   .fs i{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-style:normal;font-size:12px;display:flex;align-items:center;justify-content:center}
   .fs span{color:var(--text-secondary);font-size:calc(var(--fs) - 1px)}
   .flow:not(.v) .fs:not(:last-child):after{content:"›";position:absolute;right:-10px;top:50%;transform:translateY(-50%);color:var(--line-strong);font-size:18px}
+  @media(max-height:720px){.edu{--fs:12px}.edu-body,.edu .eg,.edu .stack{gap:8px}.edu .card{padding:9px 14px}.edu table.et td{padding:2px 8px;line-height:1.35}
+    .edu .tw,.edu .flow,.edu .prot{margin-top:4px}.edu .fs{padding-top:4px;padding-bottom:4px}.edu .two>div,.edu .prot>div,.edu .prin>div{padding:4px 12px}}
+  .fs.now{background:var(--accent-soft);border-color:var(--accent)}.fs.now span{color:var(--accent);font-weight:700}
   .two,.prin{flex:1;display:grid;grid-auto-rows:1fr;gap:6px;margin-top:6px}
   .prot{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:8px}
   .two>div,.prot>div,.prin>div{background:#fafbfc;border:1px solid var(--line);border-radius:8px;padding:8px 12px;color:var(--text-secondary);
@@ -539,7 +542,7 @@
 
 <script>
   // 배포 버전: 파일을 바꿀 때마다 숫자를 올리면 브라우저 캐시 대신 새 파일을 받음
-  window.APP_VER = '2026123115';
+  window.APP_VER = '2026123116';
   ['data.js', 'edu.js', 'exam.js', 'korea_map.js'].forEach(f => document.write(`<script src="${f}?v=${window.APP_VER}"><\/script>`));
 </script>
 <script>
