@@ -116,6 +116,45 @@
   .kpi .lbl{color:var(--text-secondary);font-size:12px}
   .kpi .val{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}
   .kpi .note{color:var(--text-muted);font-size:11px}
+  /* ── 홈: 대화 + 소득 (니즈환기 전용, 시장 규모·일정 상세는 현황에만 둠) ── */
+  #v-home{margin:-16px -20px;gap:0}
+  #v-home.on{display:grid;grid-template-columns:minmax(0,1.14fr) minmax(0,1fr)}
+  .hm{display:flex;flex-direction:column;justify-content:space-between;gap:12px;min-width:0;min-height:0;padding:clamp(26px,5vh,58px) clamp(30px,3vw,60px) clamp(20px,3.8vh,42px);word-break:keep-all}
+  .hm.talk{background:#eef3fa}.hm.gain{background:var(--navy);color:#fff}
+  .hm .lead{margin:0 0 .5em;font-size:clamp(15px,1.15vw,21px);font-weight:700;color:var(--accent)}
+  .hm h1{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(34px,min(3.4vw,6vh),66px);line-height:1.26;letter-spacing:-.035em;color:var(--navy)}
+  .hm h2{margin:0;font-family:var(--display);font-weight:700;font-size:clamp(20px,min(1.95vw,3.4vh),36px);line-height:1.42;letter-spacing:-.03em}
+  .hm .foot{font-size:clamp(12.5px,.95vw,16px);color:#55606f}.hm.gain .foot{color:#a9b8d3}
+  .hm-sz{display:flex;align-items:center;gap:12px;font-size:clamp(14px,1.08vw,19px);color:#3f4854}
+  .hm-sz div{display:flex;gap:6px}
+  .hm button{font:inherit;font-weight:700;border-radius:8px;cursor:pointer;white-space:nowrap}
+  .hm-sz button{height:clamp(36px,5vh,50px);padding:0 clamp(14px,1.35vw,26px);border:1px solid var(--navy);background:#fff;color:var(--navy)}
+  .hm-sz button[aria-pressed=true]{background:var(--navy);color:#fff}
+  .hm-chat{display:flex;flex-direction:column;gap:clamp(8px,1.6vh,20px);font-size:clamp(15.5px,min(1.32vw,2.4vh),25px);line-height:1.55}
+  .hm-chat>div{display:flex;flex-direction:column;gap:4px;align-self:flex-start;align-items:flex-start;max-width:88%}
+  .hm-chat small{font-size:clamp(12.5px,.95vw,16px);color:#55606f}
+  .hm-chat p{margin:0;padding:.62em 1em;background:#fff;border-radius:4px 20px 20px 20px}
+  .hm-chat .me{align-self:flex-end;align-items:flex-end}
+  .hm-chat .me p{background:var(--accent);color:#fff;border-radius:20px 4px 20px 20px}
+  .hm-chat .key p{background:#5eead4;color:var(--navy);font-family:var(--display);font-weight:800;font-size:1.26em;letter-spacing:-.02em}
+  .hm-amt{font-family:var(--display);font-weight:800;font-size:clamp(46px,min(5.1vw,9.4vh),98px);line-height:1.1;letter-spacing:-.055em;color:#5eead4;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .hm-y3{margin-top:clamp(6px,1.4vh,18px);font-size:clamp(15px,1.3vw,24px);color:#d5deee}.hm-y3 b{color:#fff}
+  .hm-in{display:flex;flex-direction:column;gap:clamp(8px,1.7vh,20px)}
+  .hm-in label{display:flex;flex-direction:column;font-size:clamp(14px,1.08vw,19px);color:#d5deee}
+  .hm-in input{width:100%;height:clamp(30px,4.6vh,44px);margin:0;accent-color:#5eead4;cursor:pointer}
+  .hm-in label i{font-style:normal}
+  .hm-in label span{display:flex;justify-content:space-between;font-size:clamp(12.5px,.95vw,16px);color:#a9b8d3}
+  .hm-tg,.hm-go{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .hm-tg button{height:clamp(38px,5.4vh,54px);font-size:clamp(14px,1.08vw,19px);border:1px solid #5eead4;background:transparent;color:#5eead4}
+  .hm-tg button[aria-pressed=true]{background:#5eead4;color:var(--navy)}
+  .hm-ft{display:grid;grid-template-columns:1fr 1fr;gap:20px;border-top:1px solid #3a4a70;padding-top:clamp(10px,2.2vh,24px)}
+  .hm-ft b{font-family:var(--display);font-weight:700;font-size:clamp(16.5px,1.38vw,25px)}
+  .hm-ft p{margin:2px 0 0;font-size:clamp(13px,1.02vw,18px);line-height:1.5;color:#c3cee2}
+  .hm-go{grid-template-columns:1.3fr 1fr}
+  .hm-go button{height:clamp(42px,6vh,62px);font-size:clamp(15px,1.15vw,21px);border:1px solid #8a9abd;background:transparent;color:#fff}
+  .hm-go button:first-child{background:#fff;border-color:#fff;color:var(--navy)}
+  .hm button:hover{filter:brightness(.94)}
+  .hm button:focus-visible,.hm input:focus-visible{outline:3px solid #f5b73d;outline-offset:2px}
   .ov-grid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:12px}
   .ov-grid .card{min-width:0}
   .proc{padding:12px 16px 14px;flex:none}
@@ -389,7 +428,8 @@
   <aside>
     <div class="brand"><span class="logo"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="13" width="4" height="8" rx="1.2" fill="#fff" opacity=".55"/><rect x="10" y="9" width="4" height="12" rx="1.2" fill="#fff" opacity=".8"/><rect x="17" y="4" width="4" height="17" rx="1.2" fill="#fff"/></svg></span><div><b>FA 소득확대 프로젝트</b><span>퇴직연금 사외적립 의무화 대응</span></div></div>
     <div class="side-scroll">
-      <button class="nav on" data-view="overview"><span>홈</span></button>
+      <button class="nav on" data-view="home"><span>홈</span></button>
+      <button class="nav" data-view="overview"><span>현황</span></button>
       <button class="grp" id="grpCorp"><span>사업장</span><span class="arw">›</span></button>
       <div class="sub-nav" id="bandNav"></div>
       <button class="grp" id="grpEdu"><span>퇴직연금 제도</span><span class="arw">›</span></button>
@@ -402,8 +442,36 @@
   </aside>
 
   <main>
-    <!-- 홈 -->
-    <section class="view on" id="v-overview">
+    <!-- 홈: 문장은 여기서 바로 고치면 됨. id가 붙은 숫자는 스크립트가 채움 -->
+    <section class="view on" id="v-home">
+      <div class="hm talk">
+        <div><p class="lead">법인 대표님께 이렇게 물어보세요</p><h1>“퇴직금, 지금 어디에<br>쌓아두고 계세요?”</h1></div>
+        <div class="hm-sz"><span>대표님 회사 직원은</span><div id="hmSize"></div></div>
+        <div class="hm-chat">
+          <div><small>대표님</small><p>따로 쌓아둔 건 없죠. 나갈 때 주면 되니까.</p></div>
+          <div class="me"><small>나</small><p><span id="hmYear"></span>년부터 회사 밖에 쌓으라는 법안이 국회에 올라와 있습니다. 직원 <span id="hmPpl"></span>명이면 해마다 <b id="hmPay"></b>쯤 됩니다.</p></div>
+          <div class="key"><small>대표님</small><p>그걸 매년요? 그럼 뭐부터 해야 합니까?</p></div>
+        </div>
+        <div class="foot">상담 장면을 가정한 예시입니다. 1인당 연 360만원 적립 기준</div>
+      </div>
+      <div class="hm gain">
+        <h2>이 대화가 <span id="hmCnt"></span>곳의 자문계약이 되면<br>첫해 내 수수료는</h2>
+        <div><div class="hm-amt" id="hmFee"></div><div class="hm-y3">3년차에는 <b id="hmFee3"></b></div></div>
+        <div class="hm-in">
+          <label>몇 곳을 맡을 수 있을까요?<input type="range" id="hmN" min="1" max="30" value="10"><span><i>1곳</i><i>30곳</i></span></label>
+          <div class="hm-tg" id="hmTg"><button type="button" data-a="1">이미 쌓인 돈까지</button><button type="button" data-a="0">새로 쌓이는 돈만</button></div>
+        </div>
+        <div class="hm-ft">
+          <div><b>10곳 중 <span id="hmTen"></span>곳</b><p>아직 퇴직연금이 없는 회사</p></div>
+          <div id="hmEx"><b></b><p>자격과 등록이 있어야 권유 가능</p></div>
+        </div>
+        <div class="hm-go"><button type="button" id="goList">물어볼 회사 찾기</button><button type="button" id="goExam">자격시험 보기</button></div>
+        <div class="foot">적립금 전액 자문, 연 0.5% 가정</div>
+      </div>
+    </section>
+
+    <!-- 현황 -->
+    <section class="view" id="v-overview">
       <div class="card proc">
         <div class="proc-h"><h2>퇴직연금 의무화 추진 단계</h2></div>
         <div class="phase" id="phase"></div>
@@ -466,7 +534,7 @@
 
 <script>
   // 배포 버전: 파일을 바꿀 때마다 숫자를 올리면 브라우저 캐시 대신 새 파일을 받음
-  window.APP_VER = '2026121707';
+  window.APP_VER = '2026123105';
   ['data.js', 'edu.js', 'exam.js', 'korea_map.js'].forEach(f => document.write(`<script src="${f}?v=${window.APP_VER}"><\/script>`));
 </script>
 <script>
@@ -659,8 +727,9 @@
 
   function setNav(view, key) {
     navs().forEach(n => n.classList.toggle('on', n.dataset.view === view &&
-      (view === 'overview' || (view === 'list' && n.dataset.band === key) || (view === 'edu' && n.dataset.page === key))));
-    ['overview', 'list', 'edu'].forEach(v => $('v-' + v).classList.toggle('on', v === view));
+      (view === 'overview' || view === 'home' || (view === 'list' && n.dataset.band === key) || (view === 'edu' && n.dataset.page === key))));
+    ['home', 'overview', 'list', 'edu'].forEach(v => $('v-' + v).classList.toggle('on', v === view));
+    if (view === 'overview') requestAnimationFrame(() => dispatchEvent(new Event('resize')));
     $('grpCorp').classList.toggle('has', view === 'list');
     $('grpEdu').classList.toggle('has', view === 'edu' && !isExam(key));
     $('grpExam').classList.toggle('has', view === 'edu' && isExam(key));
@@ -679,7 +748,32 @@
     $('eduBody').querySelectorAll('.card > table.et').forEach(t => { const w = document.createElement('div'); w.className = 'tw'; t.before(w); w.appendChild(t); });
     if (p.init) p.init();
   }
-  navs().forEach(n => n.onclick = () => n.dataset.view === 'overview' ? setNav('overview')
+  // ── 홈: 대화에서 고른 직원 수가 대화 속 금액과 내 수수료를 함께 바꿈 ──
+  {
+    // 만원 단위 가정: 1인당 연 적립 360, 이미 쌓인 돈 2,250, 자문수수료 연 0.5%
+    const PER_NEW = 360, PER_PAST = 2250, RATE = .005, SIZES = [30, 50, 100];
+    let people = 50, all = true;
+    const wonK = v => { v = v < 1000 ? Math.round(v) : Math.round(v / 10) * 10; const e = Math.floor(v / 1e4), m = v % 1e4;
+      return (e ? e + '억 ' : '') + (m ? (e && m % 1000 === 0 ? m / 1000 + '천만' : fmt(m) + '만') : '') + '원'; };
+    $('hmSize').innerHTML = SIZES.map(p => `<button type="button" data-p="${p}">${p}명</button>`).join('');
+    const draw = () => {
+      const n = +$('hmN').value, fee = y => Math.round(people * (PER_NEW * y + (all ? PER_PAST : 0)) * RATE) * n;
+      $('hmYear').textContent = people >= 100 ? 28 : 29; $('hmPpl').textContent = people; $('hmPay').textContent = wonK(people * PER_NEW);
+      $('hmCnt').textContent = n; $('hmFee').textContent = wonK(fee(1)); $('hmFee3').textContent = wonK(fee(3));
+      $('hmSize').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.p === people));
+      $('hmTg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', !!+b.dataset.a === all));
+    };
+    $('hmSize').onclick = e => { if (e.target.dataset.p) { people = +e.target.dataset.p; draw(); } };
+    $('hmTg').onclick = e => { if (e.target.dataset.a) { all = !!+e.target.dataset.a; draw(); } };
+    $('hmN').oninput = draw; draw();
+    $('hmTen').textContent = Math.round((100 - ((O.market && O.market.total && O.market.total.adopt_rate) || 28.1)) / 10);
+    const t0 = new Date(); t0.setHours(0, 0, 0, 0);
+    const dd = s => Math.round((new Date(s + 'T00:00:00') - t0) / 864e5), ex = (window.EXAM_SCHEDULE || []).find(r => dd(r[3]) >= 0);
+    $('hmEx').querySelector('b').textContent = !ex ? '자격시험' : dd(ex[2]) > 0 ? `${dd(ex[2])}일 뒤 시험 접수` : '지금 시험 접수 중';
+    $('goList').onclick = () => openBand(people >= 100 ? '100~299인' : '30~99인');
+    $('goExam').onclick = () => openEdu('exam2027');
+  }
+  navs().forEach(n => n.onclick = () => (n.dataset.view === 'overview' || n.dataset.view === 'home') ? setNav(n.dataset.view)
     : n.dataset.view === 'edu' ? openEdu(n.dataset.page) : openBand(n.dataset.band));
 
   // ── 규모별 데이터 지연 로드 ──────────────────

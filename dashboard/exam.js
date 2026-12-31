@@ -141,4 +141,5 @@
     },
   };
   window.EXAM_PAGES = [PAGE];
+  window.EXAM_SCHEDULE = SCHEDULE;   // 홈 D-day용
 })();
