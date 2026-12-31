@@ -61,6 +61,8 @@
   .fbar select:focus,.fbar input:focus{border-color:var(--accent)}
   .fbar select{width:118px}
   
+  .tel{display:inline-block;font-size:12px;line-height:20px;padding:0 9px;border:1px solid var(--accent);border-radius:5px;color:var(--accent);text-decoration:none}
+  .tel:hover,.tel:focus-visible{background:var(--accent);color:#fff}
   .tyi{color:#b45309;font-weight:500}
   .csel{position:relative;width:auto;flex:none}
   .csel>select{display:none}
@@ -548,7 +550,7 @@
 
 <script>
   // 배포 버전: 파일을 바꿀 때마다 숫자를 올리면 브라우저 캐시 대신 새 파일을 받음
-  window.APP_VER = '2026123118';
+  window.APP_VER = '2026123119';
   ['data.js', 'edu.js', 'exam.js', 'korea_map.js'].forEach(f => document.write(`<script src="${f}?v=${window.APP_VER}"><\/script>`));
 </script>
 <script>
@@ -838,9 +840,14 @@
 
   // [헤더, 키, 고정폭(px) 또는 가변비율(r)]
   const COLS = [
-    ['순위', null, 46], ['사업장명', 'name', 'r30'], ['구분', 'type', 56], ['사업자번호', 'bizno6', 90], ['지역', 'region', 'r22'], ['도로명', 'addr', 'r17'],
-    ['업종', 'ind', 'r31'], ['가입자', 'members', 66], ['평균소득(만원)', 'income_k', 108], ['과거분(만원)', 'past_m', 104], ['당월 취득/상실', 'netc', 108], ['적용연도', 'adpt_year', 76],
+    ['순위', null, 46], ['사업장명', 'name', 'r40'], ['전화', null, 60], ['구분', 'type', 56], ['사업자번호', 'bizno6', 84], ['지역', 'region', 'r21'], ['도로명', 'addr', 'r13'],
+    ['업종', 'ind', 'r26'], ['가입자', 'members', 66], ['평균소득(만원)', 'income_k', 108], ['과거분(만원)', 'past_m', 104], ['당월 취득/상실', 'netc', 108], ['적용연도', 'adpt_year', 76],
   ];
+  // 전화 찾기: 번호는 저장하지 않고 '회사명 + 시군구'로 네이버 지도 검색을 새 창에 엶
+  const telUrl = (name, sido, sgg) => {
+    const nm = name.replace(/\(주\)|㈜|\(유\)|\(합\)|\(재\)|\(사\)|주식회사|유한책임회사|유한회사|합자회사|합명회사/g, ' ').replace(/\s+/g, ' ').trim() || name;
+    return 'https://map.naver.com/p/search/' + encodeURIComponent(sido === '주소 미상' ? nm : `${nm} ${sgg || sido}`);
+  };
   function roadOnly(ad, sgg) {
     const t = ad.split(' '), n = sgg.split(' ').length;
     return t.slice(1, 1 + n).join(' ') === sgg ? t.slice(1 + n).join(' ') || ad : t.slice(1).join(' ');
@@ -932,7 +939,7 @@
       '<thead><tr>' + COLS.map(([l, k]) => `<th class="${k ? 'sort' : ''} ${k === sortKey ? (sortDir > 0 ? 'asc' : 'desc') : ''}" data-k="${k || ''}">${l}</th>`).join('') +
       '</tr></thead><tbody>' + filtered.slice(page * pageSize, (page + 1) * pageSize).map((r, i) => {
         const nc = r[F.new] - r[F.lost], reg = `${short(dict.sido[r[F.sido]])} ${dict.sgg[r[F.sgg]]}`, ind = dict.ind[r[F.ind]], ad = dict.addr[r[F.addr]];
-        return `<tr><td class="c">${fmt(page * pageSize + i + 1)}</td><td title="${r[F.name]}">${r[F.name]}</td><td class="c">${r[F.type] ? '<span class="tyi">개인</span>' : '법인'}</td><td class="c">${r[F.bizno6]}</td>
+        return `<tr><td class="c">${fmt(page * pageSize + i + 1)}</td><td title="${r[F.name]}">${r[F.name]}</td><td class="c"><a class="tel" href="${telUrl(r[F.name], dict.sido[r[F.sido]], dict.sgg[r[F.sgg]])}" target="_blank" rel="noopener noreferrer" title="네이버 지도에서 전화번호 찾기">찾기</a></td><td class="c">${r[F.type] ? '<span class="tyi">개인</span>' : '법인'}</td><td class="c">${r[F.bizno6]}</td>
           <td title="${reg}">${reg}</td><td class="addr" title="${ad}">${roadOnly(ad, dict.sgg[r[F.sgg]])}</td><td title="${ind}">${ind}</td><td class="n">${fmt(r[F.members])}</td>
           <td class="n">${fmt(r[F.income_k] / 10)}</td><td class="n">${fmt(r[F.past_m] || 0)}</td>
           <td class="c"><span class="${r[F.new] ? 'pos' : ''}">+${r[F.new]}</span> / <span class="${r[F.lost] ? 'neg' : ''}">-${r[F.lost]}</span></td>
